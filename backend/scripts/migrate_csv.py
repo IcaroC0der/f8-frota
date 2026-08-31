@@ -1,15 +1,15 @@
-"""Importa os CSVs exportados do Base44 para o PostgreSQL.
+"""Importa e sincroniza os CSVs exportados do Base44 para o PostgreSQL (Upsert).
 
 Uso:
-    python -m scripts.migrate_csv                 # usa ../dados_export_csv
-    python -m scripts.migrate_csv /caminho/csvs   # diretório alternativo
+    python -m scripts.migrate_csv                        # usa ../dados_export_csv
+    python -m scripts.migrate_csv dados_export_csv/new-data # usa new-data
 
 Características:
-  - Ordem por dependência (lookups → veículos → lançamentos).
-  - Preserva o id original do Base44 em `legacy_id` e os timestamps/created_by.
-  - Resolve FKs pelos campos denormalizados (placa, nomes), como a API faz.
-  - Idempotente: registros já importados (mesmo legacy_id) são pulados.
-  - Usa parser CSV real (campos com quebra de linha em `observation`).
+  - Upsert real: Se o registro já existir (pelo legacy_id), atualiza os campos.
+  - Se for novo, insere.
+  - Preserva legacy_id, created_by, created_at e updated_at.
+  - Resolve FKs pelos campos denormalizados (placa, nomes, etc.).
+  - Suporta VehicleDocument e BillingRecord.
 """
 from __future__ import annotations
 
@@ -31,6 +31,8 @@ from app.models.operational_cost import OperationalCost
 from app.models.operational_cost_record import OperationalCostRecord
 from app.models.vehicle import Vehicle
 from app.models.vehicle_category import VehicleCategory
+from app.models.vehicle_document import VehicleDocument
+from app.models.billing_record import BillingRecord
 
 DEFAULT_DIR = Path(__file__).resolve().parents[2] / "dados_export_csv"
 
@@ -96,6 +98,8 @@ def boolv(v: str | None, default: bool = True) -> bool:
 
 
 def read_csv(path: Path) -> list[dict]:
+    if not path.exists() or path.stat().st_size == 0:
+        return []
     with path.open(encoding="utf-8-sig", newline="") as fh:
         return list(csv.DictReader(fh))
 
@@ -120,181 +124,195 @@ def main(data_dir: Path) -> None:
     db = SessionLocal()
     report: list[str] = []
 
-    def existing_legacy_ids(model) -> set[str]:
-        return set(db.scalars(select(model.legacy_id)).all())
+    def get_existing_map(model) -> dict[str, any]:
+        objs = db.scalars(select(model).where(model.legacy_id.isnot(None))).all()
+        return {obj.legacy_id: obj for obj in objs}
 
     try:
         # 1) VehicleCategory ------------------------------------------------
-        seen = existing_legacy_ids(VehicleCategory)
-        added = 0
+        existing = get_existing_map(VehicleCategory)
+        inserted = updated = 0
         for row in read_csv(data_dir / "VehicleCategory_export.csv"):
-            if row["id"] in seen:
-                continue
-            obj = VehicleCategory(
-                name=s(row["name"]) or "",
-                description=s(row.get("description")),
-                is_active=boolv(row.get("is_active")),
-            )
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            is_new = obj is None
+            if is_new:
+                obj = VehicleCategory()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.name = s(row["name"]) or ""
+            obj.description = s(row.get("description"))
+            obj.is_active = boolv(row.get("is_active"))
             apply_meta(obj, row)
-            db.add(obj)
-            added += 1
         db.commit()
         cat_by_name = {norm(c.name): c for c in db.scalars(select(VehicleCategory))}
-        cat_by_legacy = {c.legacy_id: c for c in cat_by_name.values()}
-        report.append(f"VehicleCategory: +{added} (total {len(cat_by_name)})")
+        cat_by_legacy = {c.legacy_id: c for c in cat_by_name.values() if c.legacy_id}
+        report.append(f"VehicleCategory: +{inserted} novos, {updated} atualizados (total {len(cat_by_name)})")
 
         # 2) FuelCostType ---------------------------------------------------
-        seen = existing_legacy_ids(FuelCostType)
-        added = 0
+        existing = get_existing_map(FuelCostType)
+        inserted = updated = 0
         for row in read_csv(data_dir / "FuelCostType_export.csv"):
-            if row["id"] in seen:
-                continue
-            obj = FuelCostType(
-                cost_name=s(row["cost_name"]) or "",
-                cost_type=s(row["cost_type"]) or "",
-                is_active=boolv(row.get("is_active")),
-            )
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = FuelCostType()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.cost_name = s(row["cost_name"]) or ""
+            obj.cost_type = s(row["cost_type"]) or ""
+            obj.is_active = boolv(row.get("is_active"))
             apply_meta(obj, row)
-            db.add(obj)
-            added += 1
         db.commit()
         fct_by_key = {
             (norm(x.cost_type), norm(x.cost_name)): x
             for x in db.scalars(select(FuelCostType))
         }
-        report.append(f"FuelCostType: +{added} (total {len(fct_by_key)})")
+        report.append(f"FuelCostType: +{inserted} novos, {updated} atualizados (total {len(fct_by_key)})")
 
         # 3) MaintenanceClassification -------------------------------------
-        seen = existing_legacy_ids(MaintenanceClassification)
-        added = 0
+        existing = get_existing_map(MaintenanceClassification)
+        inserted = updated = 0
         for row in read_csv(data_dir / "MaintenanceClassification_export.csv"):
-            if row["id"] in seen:
-                continue
-            obj = MaintenanceClassification(
-                name=s(row["name"]) or "",
-                is_active=boolv(row.get("is_active")),
-            )
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = MaintenanceClassification()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.name = s(row["name"]) or ""
+            obj.is_active = boolv(row.get("is_active"))
             apply_meta(obj, row)
-            db.add(obj)
-            added += 1
         db.commit()
         cls_by_name = {
             norm(x.name): x for x in db.scalars(select(MaintenanceClassification))
         }
-        report.append(f"MaintenanceClassification: +{added} (total {len(cls_by_name)})")
+        report.append(f"MaintenanceClassification: +{inserted} novos, {updated} atualizados (total {len(cls_by_name)})")
 
         # 4) MaintenanceCostType -------------------------------------------
-        seen = existing_legacy_ids(MaintenanceCostType)
-        added = 0
+        existing = get_existing_map(MaintenanceCostType)
+        inserted = updated = 0
         for row in read_csv(data_dir / "MaintenanceCostType_export.csv"):
-            if row["id"] in seen:
-                continue
-            obj = MaintenanceCostType(
-                classification=s(row["classification"]) or "",
-                cost_group=s(row["cost_group"]) or "",
-                cost_type=s(row["cost_type"]) or "",
-                is_active=boolv(row.get("is_active")),
-            )
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = MaintenanceCostType()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.classification = s(row["classification"]) or ""
+            obj.cost_group = s(row["cost_group"]) or ""
+            obj.cost_type = s(row["cost_type"]) or ""
+            obj.is_active = boolv(row.get("is_active"))
             apply_meta(obj, row)
-            db.add(obj)
-            added += 1
         db.commit()
         mct_by_key = {
             (norm(x.classification), norm(x.cost_group), norm(x.cost_type)): x
             for x in db.scalars(select(MaintenanceCostType))
         }
-        report.append(f"MaintenanceCostType: +{added} (total {len(mct_by_key)})")
+        report.append(f"MaintenanceCostType: +{inserted} novos, {updated} atualizados (total {len(mct_by_key)})")
 
         # 5) OperationalCost -----------------------------------------------
-        seen = existing_legacy_ids(OperationalCost)
-        added = 0
+        existing = get_existing_map(OperationalCost)
+        inserted = updated = 0
         for row in read_csv(data_dir / "OperationalCost_export.csv"):
-            if row["id"] in seen:
-                continue
-            obj = OperationalCost(
-                name=s(row["name"]) or "",
-                description=s(row.get("description")),
-                is_active=boolv(row.get("is_active")),
-            )
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = OperationalCost()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.name = s(row["name"]) or ""
+            obj.description = s(row.get("description"))
+            obj.is_active = boolv(row.get("is_active"))
             apply_meta(obj, row)
-            db.add(obj)
-            added += 1
         db.commit()
         oc_by_name = {norm(x.name): x for x in db.scalars(select(OperationalCost))}
-        report.append(f"OperationalCost: +{added} (total {len(oc_by_name)})")
+        report.append(f"OperationalCost: +{inserted} novos, {updated} atualizados (total {len(oc_by_name)})")
 
         # 6) Vehicle --------------------------------------------------------
-        seen = existing_legacy_ids(Vehicle)
-        added = skipped = 0
+        existing = get_existing_map(Vehicle)
+        inserted = updated = skipped = 0
         for row in read_csv(data_dir / "Vehicle_export.csv"):
-            if row["id"] in seen:
-                continue
             category = cat_by_legacy.get(row.get("category_id")) or cat_by_name.get(
                 norm(row.get("category_name"))
             )
             if not category:
                 skipped += 1
                 continue
-            obj = Vehicle(
-                plate=s(row["plate"]) or "",
-                category_id=category.id,
-                category_name=category.name,
-                vehicle_model=s(row.get("vehicle_model")),
-                chassis=s(row.get("chassis")),
-                renavan=s(row.get("renavan")),
-                year=s(row.get("year")),
-                company=s(row.get("company")),
-                driver=s(row.get("driver")),
-                tracker=boolv(row.get("tracker"), default=False),
-                is_active=boolv(row.get("is_active")),
-            )
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = Vehicle()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.plate = s(row["plate"]) or ""
+            obj.category_id = category.id
+            obj.category_name = category.name
+            obj.vehicle_model = s(row.get("vehicle_model"))
+            obj.chassis = s(row.get("chassis"))
+            obj.renavan = s(row.get("renavan"))
+            obj.year = s(row.get("year"))
+            obj.company = s(row.get("company"))
+            obj.driver = s(row.get("driver"))
+            obj.tracker = boolv(row.get("tracker"), default=False)
+            obj.is_active = boolv(row.get("is_active"))
             apply_meta(obj, row)
-            db.add(obj)
-            added += 1
         db.commit()
         veh_by_plate = {norm(v.plate): v for v in db.scalars(select(Vehicle))}
-        report.append(f"Vehicle: +{added} (total {len(veh_by_plate)}) skip={skipped}")
+        report.append(f"Vehicle: +{inserted} novos, {updated} atualizados (total {len(veh_by_plate)}) skip={skipped}")
 
         # 7) FuelRecord -----------------------------------------------------
-        seen = existing_legacy_ids(FuelRecord)
-        added = skipped = 0
+        existing = get_existing_map(FuelRecord)
+        inserted = updated = skipped = 0
         for row in read_csv(data_dir / "FuelRecord_export.csv"):
-            if row["id"] in seen:
-                continue
             vehicle = veh_by_plate.get(norm(row.get("plate")))
             fct = fct_by_key.get((norm(row.get("cost_type")), norm(row.get("cost_name"))))
             if not vehicle or not fct:
                 skipped += 1
                 continue
-            obj = FuelRecord(
-                date=dval(row["date"]),
-                vehicle_id=vehicle.id,
-                fuel_cost_type_id=fct.id,
-                plate=s(row["plate"]) or "",
-                vehicle_model=s(row.get("vehicle_model")),
-                category_name=s(row.get("category_name")),
-                cost_name=s(row["cost_name"]) or "",
-                cost_type=s(row["cost_type"]) or "",
-                invoice_number=s(row.get("invoice_number")),
-                supplier=s(row.get("supplier")),
-                unit=s(row.get("unit")) or "LT",
-                km=intval(row.get("km")),
-                quantity=dec(row.get("quantity")) or Decimal(0),
-                total_value=dec(row.get("total_value")) or Decimal(0),
-                observation=s(row.get("observation")),
-            )
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = FuelRecord()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.date = dval(row["date"])
+            obj.vehicle_id = vehicle.id
+            obj.fuel_cost_type_id = fct.id
+            obj.plate = s(row["plate"]) or ""
+            obj.vehicle_model = s(row.get("vehicle_model")) or vehicle.vehicle_model
+            obj.category_name = s(row.get("category_name")) or vehicle.category_name
+            obj.cost_name = s(row["cost_name"]) or ""
+            obj.cost_type = s(row["cost_type"]) or ""
+            obj.invoice_number = s(row.get("invoice_number"))
+            obj.supplier = s(row.get("supplier"))
+            obj.unit = s(row.get("unit")) or "LT"
+            obj.km = intval(row.get("km"))
+            obj.quantity = dec(row.get("quantity")) or Decimal(0)
+            obj.total_value = dec(row.get("total_value")) or Decimal(0)
+            obj.observation = s(row.get("observation"))
             apply_meta(obj, row)
-            db.add(obj)
-            added += 1
         db.commit()
-        report.append(f"FuelRecord: +{added} skip={skipped}")
+        report.append(f"FuelRecord: +{inserted} novos, {updated} atualizados, skip={skipped}")
 
         # 8) MaintenanceRecord ---------------------------------------------
-        seen = existing_legacy_ids(MaintenanceRecord)
-        added = skipped = no_cost_type = 0
+        existing = get_existing_map(MaintenanceRecord)
+        inserted = updated = skipped = no_cost_type = 0
         for row in read_csv(data_dir / "MaintenanceRecord_export.csv"):
-            if row["id"] in seen:
-                continue
             vehicle = veh_by_plate.get(norm(row.get("plate")))
             classification = cls_by_name.get(norm(row.get("classification")))
             if not vehicle or not classification:
@@ -305,63 +323,135 @@ def main(data_dir: Path) -> None:
             )
             if not mct:
                 no_cost_type += 1
-            obj = MaintenanceRecord(
-                date=dval(row["date"]),
-                vehicle_id=vehicle.id,
-                classification_id=classification.id,
-                maintenance_cost_type_id=mct.id if mct else None,
-                plate=s(row["plate"]) or "",
-                vehicle_model=s(row.get("vehicle_model")),
-                category_name=s(row.get("category_name")),
-                classification=s(row["classification"]) or "",
-                cost_group=s(row["cost_group"]) or "",
-                cost_type=s(row["cost_type"]) or "",
-                supplier=s(row.get("supplier")),
-                invoice_number=s(row.get("invoice_number")),
-                attachment_url=s(row.get("attachment_url")),
-                km=intval(row.get("km")),
-                total_value=dec(row.get("total_value")) or Decimal(0),
-                observation=s(row.get("observation")),
-            )
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = MaintenanceRecord()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.date = dval(row["date"])
+            obj.vehicle_id = vehicle.id
+            obj.classification_id = classification.id
+            obj.maintenance_cost_type_id = mct.id if mct else None
+            obj.plate = s(row["plate"]) or ""
+            obj.vehicle_model = s(row.get("vehicle_model")) or vehicle.vehicle_model
+            obj.category_name = s(row.get("category_name")) or vehicle.category_name
+            obj.classification = s(row["classification"]) or ""
+            obj.cost_group = s(row["cost_group"]) or ""
+            obj.cost_type = s(row["cost_type"]) or ""
+            obj.supplier = s(row.get("supplier"))
+            obj.invoice_number = s(row.get("invoice_number"))
+            obj.attachment_url = s(row.get("attachment_url"))
+            obj.km = intval(row.get("km"))
+            obj.total_value = dec(row.get("total_value")) or Decimal(0)
+            obj.observation = s(row.get("observation"))
             apply_meta(obj, row)
-            db.add(obj)
-            added += 1
         db.commit()
         report.append(
-            f"MaintenanceRecord: +{added} skip={skipped} (sem_cost_type_fk={no_cost_type})"
+            f"MaintenanceRecord: +{inserted} novos, {updated} atualizados, skip={skipped} (sem_cost_type_fk={no_cost_type})"
         )
 
         # 9) OperationalCostRecord -----------------------------------------
-        seen = existing_legacy_ids(OperationalCostRecord)
-        added = skipped = 0
+        existing = get_existing_map(OperationalCostRecord)
+        inserted = updated = skipped = 0
         for row in read_csv(data_dir / "OperationalCostRecord_export.csv"):
-            if row["id"] in seen:
-                continue
             oc = oc_by_name.get(norm(row.get("cost_name")))
             if not oc:
                 skipped += 1
                 continue
             vehicle = veh_by_plate.get(norm(row.get("plate"))) if s(row.get("plate")) else None
-            obj = OperationalCostRecord(
-                date=dval(row["date"]),
-                operational_cost_id=oc.id,
-                vehicle_id=vehicle.id if vehicle else None,
-                cost_name=s(row["cost_name"]) or "",
-                plate=s(row.get("plate")),
-                vehicle_model=s(row.get("vehicle_model")),
-                category_name=s(row.get("category_name")),
-                supplier=s(row.get("supplier")),
-                invoice_number=s(row.get("invoice_number")),
-                attachment_url=s(row.get("attachment_url")),
-                km=intval(row.get("km")),
-                total_value=dec(row.get("total_value")) or Decimal(0),
-                observation=s(row.get("observation")),
-            )
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = OperationalCostRecord()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.date = dval(row["date"])
+            obj.operational_cost_id = oc.id
+            obj.vehicle_id = vehicle.id if vehicle else None
+            obj.cost_name = s(row["cost_name"]) or ""
+            obj.plate = s(row.get("plate"))
+            obj.vehicle_model = s(row.get("vehicle_model")) or (vehicle.vehicle_model if vehicle else None)
+            obj.category_name = s(row.get("category_name")) or (vehicle.category_name if vehicle else None)
+            obj.supplier = s(row.get("supplier"))
+            obj.invoice_number = s(row.get("invoice_number"))
+            obj.attachment_url = s(row.get("attachment_url"))
+            obj.km = intval(row.get("km"))
+            obj.total_value = dec(row.get("total_value")) or Decimal(0)
+            obj.observation = s(row.get("observation"))
             apply_meta(obj, row)
-            db.add(obj)
-            added += 1
         db.commit()
-        report.append(f"OperationalCostRecord: +{added} skip={skipped}")
+        report.append(f"OperationalCostRecord: +{inserted} novos, {updated} atualizados, skip={skipped}")
+
+        # 10) VehicleDocument ----------------------------------------------
+        existing = get_existing_map(VehicleDocument)
+        inserted = updated = skipped = 0
+        for row in read_csv(data_dir / "VehicleDocument_export.csv"):
+            vehicle = veh_by_plate.get(norm(row.get("plate"))) if s(row.get("plate")) else None
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = VehicleDocument()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.plate = s(row.get("plate")) or ""
+            obj.vehicle_id = vehicle.id if vehicle else None
+            obj.vehicle_model = s(row.get("vehicle_model")) or (vehicle.vehicle_model if vehicle else None)
+            obj.category_name = s(row.get("category_name")) or (vehicle.category_name if vehicle else None)
+            obj.doc_type = s(row.get("doc_type")) or "Outros"
+            obj.doc_name = s(row.get("doc_name"))
+            obj.due_date = dval(row.get("due_date")) or date.today()
+            obj.amount = dec(row.get("amount"))
+            obj.paid = boolv(row.get("paid"), default=False)
+            obj.payment_date = dval(row.get("payment_date"))
+            obj.agency = s(row.get("agency"))
+            obj.recurrence = s(row.get("recurrence")) or "Anual"
+            obj.attachment_url = s(row.get("attachment_url"))
+            obj.observation = s(row.get("observation"))
+            apply_meta(obj, row)
+        db.commit()
+        if inserted or updated:
+            report.append(f"VehicleDocument: +{inserted} novos, {updated} atualizados, skip={skipped}")
+
+        # 11) BillingRecord ------------------------------------------------
+        existing = get_existing_map(BillingRecord)
+        inserted = updated = skipped = 0
+        for row in read_csv(data_dir / "BillingRecord_export.csv"):
+            vehicle = veh_by_plate.get(norm(row.get("plate"))) if s(row.get("plate")) else None
+            lid = s(row.get("id"))
+            obj = existing.get(lid) if lid else None
+            if obj is None:
+                obj = BillingRecord()
+                db.add(obj)
+                inserted += 1
+            else:
+                updated += 1
+            obj.date = dval(row.get("date")) or date.today()
+            obj.plate = s(row.get("plate")) or ""
+            obj.vehicle_id = vehicle.id if vehicle else None
+            obj.vehicle_model = s(row.get("vehicle_model")) or (vehicle.vehicle_model if vehicle else None)
+            obj.category_name = s(row.get("category_name")) or (vehicle.category_name if vehicle else None)
+            obj.km_rodado = dec(row.get("km_rodado"))
+            obj.num_viagens = intval(row.get("num_viagens"))
+            obj.qt_entregue = dec(row.get("qt_entregue"))
+            obj.valor_frete = dec(row.get("valor_frete"))
+            obj.valor_faturado = dec(row.get("valor_faturado")) or Decimal(0)
+            obj.tipo_carga = s(row.get("tipo_carga"))
+            obj.motorista = s(row.get("motorista"))
+            obj.cliente = s(row.get("cliente"))
+            obj.tipo_operacao = s(row.get("tipo_operacao"))
+            obj.nota_numero = s(row.get("nota_numero"))
+            obj.observation = s(row.get("observation"))
+            apply_meta(obj, row)
+        db.commit()
+        if inserted or updated:
+            report.append(f"BillingRecord: +{inserted} novos, {updated} atualizados, skip={skipped}")
 
     except Exception:
         db.rollback()

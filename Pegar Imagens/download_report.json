@@ -1,0 +1,233 @@
+[
+  {
+    "source": "manutencao",
+    "record_id": "6a4d033d0a21f94e3c74606b",
+    "plate": "RCI5J55",
+    "date": "2026-07-01",
+    "invoice_number": "433",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/465093c75_63657_LEANDROBENEDITOBORGESDEOLIVEIRA.pdf",
+    "filename": "6a4d033d0a21f94e3c74606b__RCI5J55__2026-07-01__NF433__CONSERTO__PNEUS.pdf",
+    "success": true,
+    "info": "12063 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a4d030e854f531e707c1bfe",
+    "plate": "SCR8F89",
+    "date": "2026-07-01",
+    "invoice_number": "433",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/6ceaa97c1_63657_LEANDROBENEDITOBORGESDEOLIVEIRA.pdf",
+    "filename": "6a4d030e854f531e707c1bfe__SCR8F89__2026-07-01__NF433__CONSERTO__PNEUS.pdf",
+    "success": true,
+    "info": "12063 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a4d029e72f3f30ffcebcece",
+    "plate": "RET5E47",
+    "date": "2026-07-01",
+    "invoice_number": "433",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/8a3445532_63657_LEANDROBENEDITOBORGESDEOLIVEIRA.pdf",
+    "filename": "6a4d029e72f3f30ffcebcece__RET5E47__2026-07-01__NF433__VULCANIZAÇÃO__PNEUS.pdf",
+    "success": true,
+    "info": "12063 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a4d02270f49be3fbf44e966",
+    "plate": "RBX9D43",
+    "date": "2026-07-01",
+    "invoice_number": "433",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/57a39e2f6_63657_LEANDROBENEDITOBORGESDEOLIVEIRA.pdf",
+    "filename": "6a4d02270f49be3fbf44e966__RBX9D43__2026-07-01__NF433__RODÍZIO__PNEUS.pdf",
+    "success": true,
+    "info": "12063 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a4d00d0bcb52b89168a60f0",
+    "plate": "RCN5F85",
+    "date": "2026-06-24",
+    "invoice_number": "1672",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/2cc053d87_1672.pdf",
+    "filename": "6a4d00d0bcb52b89168a60f0__RCN5F85__2026-06-24__NF1672__REVISÃO__SERVIÇOS.pdf",
+    "success": true,
+    "info": "802066 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a4bde8e098f10a0e2eee484",
+    "plate": "SCN8F89",
+    "date": "2026-06-30",
+    "invoice_number": "1095",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/369a40759_SERVIOSEMVEICULOS1095.pdf",
+    "filename": "6a4bde8e098f10a0e2eee484__SCN8F89__2026-06-30__NF1095__MOTOR__SERVIÇOS.pdf",
+    "success": true,
+    "info": "2434074 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a4bde300833feb78f4e4b2f",
+    "plate": "RCJ1E32",
+    "date": "2026-06-30",
+    "invoice_number": "1095",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/83bcbc11d_SERVIOSEMVEICULOS1095.pdf",
+    "filename": "6a4bde300833feb78f4e4b2f__RCJ1E32__2026-06-30__NF1095__CONSERTO__PNEUS.pdf",
+    "success": true,
+    "info": "2434074 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a4bddc35791e1a8745fbe92",
+    "plate": "SDF8F89",
+    "date": "2026-06-30",
+    "invoice_number": "1095",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/71b835454_SERVIOSEMVEICULOS1095.pdf",
+    "filename": "6a4bddc35791e1a8745fbe92__SDF8F89__2026-06-30__NF1095__ALINH-BALANC__SERVIÇOS.pdf",
+    "success": true,
+    "info": "2434074 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a47fb59d873fe8ad533cf73",
+    "plate": "RCJ1E32",
+    "date": "2026-07-01",
+    "invoice_number": "226",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/ff725701c_226.pdf",
+    "filename": "6a47fb59d873fe8ad533cf73__RCJ1E32__2026-07-01__NF226__MOTOR__SERVIÇOS.pdf",
+    "success": true,
+    "info": "2091113 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a47f7fe18f9975cf817072a",
+    "plate": "LUE3B05",
+    "date": "2026-07-01",
+    "invoice_number": "115",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/78e1ee42d_115.pdf",
+    "filename": "6a47f7fe18f9975cf817072a__LUE3B05__2026-07-01__NF115__CONSERTO__PNEUS.pdf",
+    "success": true,
+    "info": "4754205 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a440a4a4f73db359c7bb911",
+    "plate": "RCN5F85",
+    "date": "2026-06-22",
+    "invoice_number": "16447",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/3c257abb4_16447.pdf",
+    "filename": "6a440a4a4f73db359c7bb911__RCN5F85__2026-06-22__NF16447__ÓLEOS_E_FILTROS__PEÇAS.pdf",
+    "success": true,
+    "info": "25552 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a43d22907afb7f85839ce30",
+    "plate": "LUE3B05",
+    "date": "2026-06-26",
+    "invoice_number": "404712",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/592ad4c07_404712.pdf",
+    "filename": "6a43d22907afb7f85839ce30__LUE3B05__2026-06-26__NF404712__VIDROS__PEÇAS.pdf",
+    "success": true,
+    "info": "12875 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a43cf8a139c28faa4d89657",
+    "plate": "LTT7F84",
+    "date": "2026-06-11",
+    "invoice_number": "1451",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/1b6aa2d5e_NF1451.pdf",
+    "filename": "6a43cf8a139c28faa4d89657__LTT7F84__2026-06-11__NF1451__FREIOS__PEÇAS.pdf",
+    "success": true,
+    "info": "21597 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a43c0fa16ae8e986d1a6417",
+    "plate": "JAC4I67",
+    "date": "2026-06-06",
+    "invoice_number": "517",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/a1243bcca_NF517.pdf",
+    "filename": "6a43c0fa16ae8e986d1a6417__JAC4I67__2026-06-06__NF517__COMPRA_DE_PNEUS__PNEUS.pdf",
+    "success": true,
+    "info": "11737 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a31469797cba609845d2f5a",
+    "plate": "FIL2E25",
+    "date": "2026-05-07",
+    "invoice_number": "15959",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/5d2a237be_NFCOMPRADEFILTROSEOLEOS.pdf",
+    "filename": "6a31469797cba609845d2f5a__FIL2E25__2026-05-07__NF15959__ÓLEOS_E_FILTROS__PEÇAS.pdf",
+    "success": true,
+    "info": "16393 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a198202630890d77965241f",
+    "plate": "TGA8F88",
+    "date": "2026-04-07",
+    "invoice_number": "84592",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/e98dcaf38_49866OC.pdf",
+    "filename": "6a198202630890d77965241f__TGA8F88__2026-04-07__NF84592__COMPRA_DE_PNEUS__PNEUS.pdf",
+    "success": true,
+    "info": "12253 bytes"
+  },
+  {
+    "source": "manutencao",
+    "record_id": "6a1820924a3f3af19d89c82e",
+    "plate": "SCE8F89",
+    "date": "2026-05-27",
+    "invoice_number": "4407",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/10863594f_COMPROVANTEREFANF4407.pdf",
+    "filename": "6a1820924a3f3af19d89c82e__SCE8F89__2026-05-27__NF4407__COMPRA_DE_PNEUS__PNEUS.pdf",
+    "success": true,
+    "info": "559090 bytes"
+  },
+  {
+    "source": "custos_operacionais",
+    "record_id": "6a4d02cd4901aa40fa1893d4",
+    "plate": "RET5E47",
+    "date": "2026-07-01",
+    "invoice_number": "433",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/44bce8745_63657_LEANDROBENEDITOBORGESDEOLIVEIRA.pdf",
+    "filename": "6a4d02cd4901aa40fa1893d4__RET5E47__2026-07-01__NF433__LAVAGEM_DE_VEÍCULOS.pdf",
+    "success": true,
+    "info": "12063 bytes"
+  },
+  {
+    "source": "custos_operacionais",
+    "record_id": "6a4804ffd2ce97dfec29ccb0",
+    "plate": "SCR8F89",
+    "date": "2026-07-01",
+    "invoice_number": "828",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/ba3ef6fa7_828.pdf",
+    "filename": "6a4804ffd2ce97dfec29ccb0__SCR8F89__2026-07-01__NF828__LAVAGEM_DE_VEÍCULOS.pdf",
+    "success": true,
+    "info": "2870715 bytes"
+  },
+  {
+    "source": "custos_operacionais",
+    "record_id": "6a4804dc3e3b978cdd5a2fdc",
+    "plate": "SDF8F89",
+    "date": "2026-07-01",
+    "invoice_number": "828",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/ea634283e_828.pdf",
+    "filename": "6a4804dc3e3b978cdd5a2fdc__SDF8F89__2026-07-01__NF828__LAVAGEM_DE_VEÍCULOS.pdf",
+    "success": true,
+    "info": "2870715 bytes"
+  },
+  {
+    "source": "custos_operacionais",
+    "record_id": "6a4804c0c067782b93a9eb74",
+    "plate": "SDK8F89",
+    "date": "2026-07-01",
+    "invoice_number": "828",
+    "url": "https://base44.app/api/apps/6a0720445c9dd6ed8a2275ec/files/mp/public/6a0720445c9dd6ed8a2275ec/7e02c5bee_828.pdf",
+    "filename": "6a4804c0c067782b93a9eb74__SDK8F89__2026-07-01__NF828__LAVAGEM_DE_VEÍCULOS.pdf",
+    "success": true,
+    "info": "2870715 bytes"
+  }
+]

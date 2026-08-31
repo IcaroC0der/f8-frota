@@ -12,6 +12,9 @@ from app.models.user import User
 from app.models.vehicle import Vehicle
 from app.models.vehicle_category import VehicleCategory
 
+from app.models.vehicle_document import VehicleDocument
+from app.models.billing_record import BillingRecord
+
 __all__ = [
     "Base",
     "FuelCostType",
@@ -24,4 +27,6 @@ __all__ = [
     "User",
     "Vehicle",
     "VehicleCategory",
+    "VehicleDocument",
+    "BillingRecord",
 ]

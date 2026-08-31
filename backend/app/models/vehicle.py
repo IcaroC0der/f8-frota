@@ -43,3 +43,5 @@ class Vehicle(Base44Mixin, Base):
     operational_cost_records: Mapped[list["OperationalCostRecord"]] = relationship(
         back_populates="vehicle"
     )
+    documents: Mapped[list["VehicleDocument"]] = relationship(back_populates="vehicle")
+    billing_records: Mapped[list["BillingRecord"]] = relationship(back_populates="vehicle")

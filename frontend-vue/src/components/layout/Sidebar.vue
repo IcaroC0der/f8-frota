@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import {
   Home, Truck, Fuel, Wrench, DollarSign, BarChart2, FileText, Settings,
   Users, UserCircle, LogOut, Sun, Moon, SlidersHorizontal, X, ChevronRight,
+  FileCheck2, Receipt,
 } from "lucide-vue-next";
 import { useAuthStore } from "@/stores/auth";
 import { useTheme } from "@/composables/useTheme";
@@ -16,6 +17,8 @@ const { isDark, toggle } = useTheme();
 const nav = [
   { label: "Início", icon: Home, to: "/" },
   { label: "Veículos", icon: Truck, to: "/veiculos" },
+  { label: "Documentos", icon: FileCheck2, to: "/documentos" },
+  { label: "Faturamento", icon: Receipt, to: "/faturamento" },
   { label: "Abastecimentos", icon: Fuel, to: "/abastecimentos" },
   { label: "Manutenção", icon: Wrench, to: "/manutencao" },
   { label: "Custos Operacionais", icon: DollarSign, to: "/custos-operacionais" },

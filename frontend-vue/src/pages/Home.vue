@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
-import { Fuel, Wrench, DollarSign, Truck, BarChart2, Settings, Bell } from "lucide-vue-next";
-import { vehicles, fuelRecords, maintenanceRecords, operationalCostRecords } from "@/services/api";
+import { Fuel, Wrench, DollarSign, Truck, BarChart2, Settings, Bell, FileCheck2, Receipt, TrendingUp } from "lucide-vue-next";
+import { vehicles, fuelRecords, maintenanceRecords, operationalCostRecords, billingRecords, vehicleDocuments } from "@/services/api";
 import { formatBRL, formatNum } from "@/lib/utils";
+import { getDocStatus, STATUS } from "@/lib/documentStatus";
 import Spinner from "@/components/ui/Spinner.vue";
 
 const modules = [
   { label: "Abastecimento", path: "/abastecimentos", icon: Fuel },
   { label: "Manutenção", path: "/manutencao", icon: Wrench },
   { label: "Custos Operacionais", path: "/custos-operacionais", icon: DollarSign },
+  { label: "Faturamento", path: "/faturamento", icon: Receipt },
+  { label: "Documentos", path: "/documentos", icon: FileCheck2 },
   { label: "Análise", path: "/analises", icon: BarChart2 },
   { label: "Configurações", path: "/parametrizacoes", icon: Settings },
 ];
@@ -18,15 +21,19 @@ const loading = ref(true);
 const fuel = ref<any[]>([]);
 const maint = ref<any[]>([]);
 const oper = ref<any[]>([]);
+const billings = ref<any[]>([]);
+const docs = ref<any[]>([]);
 const fleet = ref<any[]>([]);
 const period = ref<"30d" | "all">("30d");
 
 onMounted(async () => {
   try {
-    [fuel.value, maint.value, oper.value, fleet.value] = await Promise.all([
+    [fuel.value, maint.value, oper.value, billings.value, docs.value, fleet.value] = await Promise.all([
       fuelRecords.list({ limit: 10000 }),
       maintenanceRecords.list({ limit: 10000 }),
       operationalCostRecords.list({ limit: 10000 }),
+      billingRecords.list({ limit: 10000 }),
+      vehicleDocuments.list({ limit: 5000 }),
       vehicles.list({ limit: 1000 }),
     ]);
   } finally {
@@ -45,11 +52,30 @@ const inPeriod = (arr: any[]) => (since.value ? arr.filter((r) => (r.date ?? "")
 const kpis = computed(() => {
   const maintP = inPeriod(maint.value);
   const opP = inPeriod(oper.value);
+  const fuelP = inPeriod(fuel.value);
+  const billP = inPeriod(billings.value);
+  const today = new Date();
+
+  const totalFuelCost = fuelP.reduce((s, r) => s + Number(r.total_value || 0), 0);
+  const totalMaintCost = maintP.reduce((s, r) => s + Number(r.total_value || 0), 0);
+  const totalOpCost = opP.reduce((s, r) => s + Number(r.total_value || 0), 0);
+  const totalCusto = totalFuelCost + totalMaintCost + totalOpCost;
+  const totalFaturamento = billP.reduce((s, r) => s + Number(r.valor_faturado || 0), 0);
+  const resultado = totalFaturamento - totalCusto;
+
+  const docsPendentes = docs.value.filter(d => {
+    const st = getDocStatus(d, today);
+    return st === STATUS.VENCIDO || st === STATUS.VENCENDO;
+  }).length;
+
   return {
     activeVehicles: fleet.value.filter((v) => v.is_active !== false).length,
-    totalAbastecido: fuel.value.reduce((s, r) => s + Number(r.quantity || 0), 0),
-    custoOperacional: opP.reduce((s, r) => s + Number(r.total_value || 0), 0),
-    custoManutencoes: maintP.reduce((s, r) => s + Number(r.total_value || 0), 0),
+    totalAbastecido: fuelP.reduce((s, r) => s + Number(r.quantity || 0), 0),
+    custoOperacional: totalOpCost,
+    custoManutencoes: totalMaintCost,
+    totalFaturamento,
+    resultado,
+    docsPendentes,
   };
 });
 
@@ -100,12 +126,12 @@ const dateLabel = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numer
         </div>
 
         <div v-if="loading" class="flex justify-center py-8"><Spinner /></div>
-        <div v-else class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div v-else class="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
           <div class="flex items-center gap-3 rounded-xl border bg-muted/30 p-4">
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-info/15 text-info"><Truck class="h-5 w-5" /></div>
             <div>
               <p class="text-xl font-extrabold leading-none text-foreground">{{ formatNum(kpis.activeVehicles) }}</p>
-              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Total de Veículos</p>
+              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Veículos</p>
               <p class="text-[10px] text-muted-foreground/70">Ativos na frota</p>
             </div>
           </div>
@@ -113,24 +139,50 @@ const dateLabel = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numer
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"><Fuel class="h-5 w-5" /></div>
             <div>
               <p class="text-xl font-extrabold leading-none text-foreground">{{ formatNum(Math.round(kpis.totalAbastecido)) }} L</p>
-              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Total Abastecido</p>
-              <p class="text-[10px] text-muted-foreground/70">Acumulado geral</p>
+              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Abastecido</p>
+              <p class="text-[10px] text-muted-foreground/70">No período</p>
+            </div>
+          </div>
+          <RouterLink to="/faturamento" class="group flex items-center gap-3 rounded-xl border bg-muted/30 p-4 transition-colors hover:bg-muted/60">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600"><Receipt class="h-5 w-5" /></div>
+            <div>
+              <p class="text-lg font-extrabold leading-none text-foreground">{{ formatBRL(kpis.totalFaturamento) }}</p>
+              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Faturamento</p>
+              <p class="text-[10px] text-emerald-600 font-semibold">Ver receitas →</p>
+            </div>
+          </RouterLink>
+          <div class="flex items-center gap-3 rounded-xl border bg-muted/30 p-4">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+              :class="kpis.resultado >= 0 ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'"
+            >
+              <TrendingUp class="h-5 w-5" />
+            </div>
+            <div>
+              <p
+                class="text-lg font-extrabold leading-none"
+                :class="kpis.resultado >= 0 ? 'text-emerald-600' : 'text-rose-600'"
+              >
+                {{ formatBRL(kpis.resultado) }}
+              </p>
+              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Resultado</p>
+              <p class="text-[10px] text-muted-foreground/70">Receita - Custos</p>
             </div>
           </div>
           <div class="flex items-center gap-3 rounded-xl border bg-muted/30 p-4">
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning"><DollarSign class="h-5 w-5" /></div>
             <div>
               <p class="text-lg font-extrabold leading-none text-foreground">{{ formatBRL(kpis.custoOperacional) }}</p>
-              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Custo Operacional</p>
+              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Operacional</p>
               <p class="text-[10px] text-muted-foreground/70">No período</p>
             </div>
           </div>
-          <RouterLink to="/analises?tab=manutencao" class="group flex items-center gap-3 rounded-xl border bg-muted/30 p-4 transition-colors hover:bg-muted/60">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-destructive/15 text-destructive"><Wrench class="h-5 w-5" /></div>
+          <RouterLink to="/documentos" class="group flex items-center gap-3 rounded-xl border bg-muted/30 p-4 transition-colors hover:bg-muted/60">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-indigo-600"><FileCheck2 class="h-5 w-5" /></div>
             <div>
-              <p class="text-lg font-extrabold leading-none text-foreground">{{ formatBRL(kpis.custoManutencoes) }}</p>
-              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Manutenções</p>
-              <p class="text-[10px] font-semibold text-primary-hover">Ver análises →</p>
+              <p class="text-lg font-extrabold leading-none text-foreground">{{ kpis.docsPendentes }}</p>
+              <p class="mt-0.5 text-xs font-semibold text-muted-foreground">Docs Pendentes</p>
+              <p class="text-[10px] font-semibold text-indigo-600">Ver taxas →</p>
             </div>
           </RouterLink>
         </div>

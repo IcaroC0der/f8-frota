@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { FileText, FileSpreadsheet, FileDown, Printer } from "lucide-vue-next";
+import { FileText, FileSpreadsheet, FileDown, Printer, BarChart3, Wrench, Fuel } from "lucide-vue-next";
+import RelatorioManutencao from "./relatorios/RelatorioManutencao.vue";
+import RelatorioVeiculos from "./relatorios/RelatorioVeiculos.vue";
+import RelatorioCombustivel from "./relatorios/RelatorioCombustivel.vue";
 import { fuelRecords, maintenanceRecords, operationalCostRecords, vehicles } from "@/services/api";
 import { formatBRL, formatDate, formatBRLk } from "@/lib/utils";
 import PageHeader from "@/components/ui/PageHeader.vue";
@@ -17,6 +20,9 @@ interface Row {
   // Campos extras usados pelos gráficos da Análise Executiva (não aparecem na tabela).
   cost_type?: string; cost_group?: string; classification?: string; cost_name?: string; quantity?: number;
 }
+
+// Abas do relatório (fiel ao Base44: geral | veiculo | manutencao | combustivel).
+const reportTab = ref("geral");
 
 const loading = ref(true);
 const rows = ref<Row[]>([]);
@@ -191,6 +197,43 @@ const moduleTone: Record<string, string> = {
 
 <template>
   <div class="w-full p-6 md:p-10 print:p-0">
+    <!-- Barra de abas -->
+    <div class="mb-5 flex flex-wrap items-center gap-2 print:hidden">
+      <button
+        class="flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-bold transition-colors"
+        :class="reportTab === 'geral' ? 'border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-500/20' : 'border-border bg-card text-muted-foreground hover:border-blue-300'"
+        @click="reportTab = 'geral'"
+      >
+        <FileText class="h-3.5 w-3.5" /> Relatório Geral
+      </button>
+      <button
+        class="flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-bold transition-colors"
+        :class="reportTab === 'veiculo' ? 'border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-500/20' : 'border-border bg-card text-muted-foreground hover:border-blue-300'"
+        @click="reportTab = 'veiculo'"
+      >
+        <BarChart3 class="h-3.5 w-3.5" /> Relatório por Veículo
+      </button>
+      <button
+        class="flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-bold transition-colors"
+        :class="reportTab === 'manutencao' ? 'border-rose-600 bg-rose-600 text-white shadow-md shadow-rose-500/20' : 'border-border bg-card text-muted-foreground hover:border-rose-300'"
+        @click="reportTab = 'manutencao'"
+      >
+        <Wrench class="h-3.5 w-3.5" /> Manutenção
+      </button>
+      <button
+        class="flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-bold transition-colors"
+        :class="reportTab === 'combustivel' ? 'border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-500/20' : 'border-border bg-card text-muted-foreground hover:border-emerald-300'"
+        @click="reportTab = 'combustivel'"
+      >
+        <Fuel class="h-3.5 w-3.5" /> Combustível
+      </button>
+    </div>
+
+    <RelatorioManutencao v-if="reportTab === 'manutencao'" />
+    <RelatorioVeiculos v-else-if="reportTab === 'veiculo'" />
+    <RelatorioCombustivel v-else-if="reportTab === 'combustivel'" />
+
+    <div v-else-if="reportTab === 'geral'">
     <PageHeader title="Relatório Geral de Custos" subtitle="VISÃO CONSOLIDADA · TODOS OS MÓDULOS" :icon="FileText">
       <template #actions>
         <div class="flex gap-2 print:hidden">
@@ -277,6 +320,7 @@ const moduleTone: Record<string, string> = {
           </tbody>
         </table>
       </div>
+    </div>
     </div>
   </div>
 </template>

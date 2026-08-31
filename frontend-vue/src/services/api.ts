@@ -149,6 +149,42 @@ export interface OperationalCostRecord extends Base44Fields {
   observation: string | null;
 }
 
+export interface VehicleDocument extends Base44Fields {
+  plate: string;
+  vehicle_id: string | null;
+  vehicle_model: string | null;
+  category_name: string | null;
+  doc_type: string;
+  doc_name: string | null;
+  due_date: string;
+  amount: number | null;
+  paid: boolean;
+  payment_date: string | null;
+  agency: string | null;
+  recurrence: string | null;
+  attachment_url: string | null;
+  observation: string | null;
+}
+
+export interface BillingRecord extends Base44Fields {
+  date: string;
+  plate: string;
+  vehicle_id: string | null;
+  vehicle_model: string | null;
+  category_name: string | null;
+  km_rodado: number | null;
+  num_viagens: number | null;
+  qt_entregue: number | null;
+  valor_frete: number | null;
+  valor_faturado: number;
+  tipo_carga: string | null;
+  motorista: string | null;
+  cliente: string | null;
+  tipo_operacao: string | null;
+  nota_numero: string | null;
+  observation: string | null;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -229,6 +265,8 @@ export const operationalCosts = createResource<OperationalCost>("/operational-co
 export const operationalCostRecords = createResource<OperationalCostRecord>(
   "/operational-cost-records",
 );
+export const vehicleDocuments = createResource<VehicleDocument>("/vehicle-documents");
+export const billingRecords = createResource<BillingRecord>("/billing-records");
 export const users = createResource<User>("/users");
 
 // ─────────── Atalhos nomeados (estilo pedido: getVehicles, etc.) ──────
@@ -248,6 +286,16 @@ export const createMaintenanceRecord = maintenanceRecords.create;
 
 export const getOperationalCostRecords = operationalCostRecords.list;
 export const createOperationalCostRecord = operationalCostRecords.create;
+
+export const getVehicleDocuments = vehicleDocuments.list;
+export const createVehicleDocument = vehicleDocuments.create;
+export const updateVehicleDocument = vehicleDocuments.update;
+export const deleteVehicleDocument = vehicleDocuments.remove;
+
+export const getBillingRecords = billingRecords.list;
+export const createBillingRecord = billingRecords.create;
+export const updateBillingRecord = billingRecords.update;
+export const deleteBillingRecord = billingRecords.remove;
 
 export async function uploadFile(file: File): Promise<{ url: string }> {
   const fd = new FormData();
@@ -270,5 +318,7 @@ export default {
   maintenanceRecords,
   operationalCosts,
   operationalCostRecords,
+  vehicleDocuments,
+  billingRecords,
   users,
 };
