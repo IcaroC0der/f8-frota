@@ -87,10 +87,10 @@ const num = (v: number, d = 0) =>
   v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 const stats = computed(() => [
-  { label: "Custo Total", value: formatBRL(totalValue.value), icon: DollarSign, tone: "bg-primary/15 text-primary-hover", highlight: true },
-  { label: "Litros Abastecidos", value: `${num(totalLiters.value, 0)} L`, icon: Droplets, tone: "bg-success/10 text-success" },
-  { label: "Quilometragem", value: `${num(kmRange.value)} km`, icon: Gauge, tone: "bg-warning/10 text-warning" },
-  { label: "Média de Consumo", value: `${num(avgConsumption.value, 1)} km/L`, icon: Fuel, tone: "bg-accent/10 text-accent" },
+  { label: "Custo Total", value: formatBRL(totalValue.value), icon: DollarSign, tone: "bg-brand-500/15 text-ink dark:text-brand-400", highlight: true },
+  { label: "Litros Abastecidos", value: `${num(totalLiters.value, 0)} L`, icon: Droplets, tone: "bg-amber-500/15 text-amber-600" },
+  { label: "Quilometragem", value: `${num(kmRange.value)} km`, icon: Gauge, tone: "bg-info/15 text-info" },
+  { label: "Média de Consumo", value: `${num(avgConsumption.value, 1)} km/L`, icon: Fuel, tone: "bg-success/15 text-success" },
 ]);
 
 /* ---------- gráficos ---------- */

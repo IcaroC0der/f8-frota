@@ -111,10 +111,10 @@ const totalCorr = computed(() => total.value - totalPrev.value);
 const pct = (v: number) => (total.value > 0 ? ((v / total.value) * 100).toFixed(1) : "0.0");
 
 const stats = computed(() => [
-  { label: "Custo Total", value: formatBRL(total.value), sub: `${filtered.value.length} lançamentos`, icon: DollarSign, tone: "bg-primary/15 text-primary-hover", highlight: true },
-  { label: "Preventivas", value: formatBRL(totalPrev.value), sub: `${pct(totalPrev.value)}% do total`, icon: ShieldCheck, tone: "bg-success/10 text-success" },
-  { label: "Corretivas", value: formatBRL(totalCorr.value), sub: `${pct(totalCorr.value)}% do total`, icon: Wrench, tone: "bg-destructive/10 text-destructive" },
-  { label: "Lançamentos", value: filtered.value.length, sub: "no período", icon: BarChart3, tone: "bg-accent/10 text-accent" },
+  { label: "Custo Total", value: formatBRL(total.value), sub: `${filtered.value.length} lançamentos`, icon: DollarSign, tone: "bg-brand-500/15 text-ink dark:text-brand-400", highlight: true },
+  { label: "Preventivas", value: formatBRL(totalPrev.value), sub: `${pct(totalPrev.value)}% do total`, icon: ShieldCheck, tone: "bg-success/15 text-success" },
+  { label: "Corretivas", value: formatBRL(totalCorr.value), sub: `${pct(totalCorr.value)}% do total`, icon: Wrench, tone: "bg-destructive/15 text-destructive" },
+  { label: "Lançamentos", value: filtered.value.length, sub: "no período", icon: BarChart3, tone: "bg-info/15 text-info" },
 ]);
 
 /* ---- Gráfico 1: donut por grupo de custo (com legenda em R$ e %) ---- */

@@ -248,16 +248,16 @@ async function handleDelete() {
       :icon="FileCheck2"
     >
       <template #actions>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
           <button
             @click="showOnlyUrgent = !showOnlyUrgent"
-            class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all border shadow-sm"
-            :class="showOnlyUrgent ? 'bg-amber-500 text-white border-amber-500 ring-2 ring-amber-200' : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50'"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all border shadow-sm"
+            :class="showOnlyUrgent ? 'bg-amber-500 text-ink border-amber-500 font-extrabold shadow-glow' : 'bg-card text-foreground border-border hover:bg-muted'"
           >
             <component :is="showOnlyUrgent ? X : AlertTriangle" class="w-3.5 h-3.5" />
             {{ showOnlyUrgent ? 'Mostrar todos' : 'Ver pendências' }}
           </button>
-          <Button variant="default" @click="openCreate" class="gap-2 shadow-md shadow-indigo-500/20">
+          <Button variant="default" @click="openCreate" class="gap-2 shadow-sm">
             <Plus class="w-4 h-4" />
             Novo Documento
           </Button>
@@ -267,104 +267,106 @@ async function handleDelete() {
 
     <!-- Summary Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-md shrink-0">
-          <FileCheck class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-info/15 text-info flex items-center justify-center shrink-0">
+          <FileCheck class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ stats.total }}</p>
-          <p class="text-[10px] text-slate-400 mt-0.5">documentos</p>
+          <p class="f8-stat-label">Total</p>
+          <p class="f8-stat text-xl md:text-2xl mt-0.5">{{ stats.total }}</p>
+          <p class="text-[10px] text-muted-foreground mt-0.5">documentos</p>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-500 to-rose-400 flex items-center justify-center shadow-md shrink-0">
-          <AlertTriangle class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-destructive/15 text-destructive flex items-center justify-center shrink-0">
+          <AlertTriangle class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vencidos</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ stats.vencidos }}</p>
-          <p class="text-[10px] text-slate-400 mt-0.5">atrasados</p>
+          <p class="f8-stat-label">Vencidos</p>
+          <p class="f8-stat text-xl md:text-2xl mt-0.5 text-destructive">{{ stats.vencidos }}</p>
+          <p class="text-[10px] text-muted-foreground mt-0.5">atrasados</p>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-400 flex items-center justify-center shadow-md shrink-0">
-          <Clock class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0">
+          <Clock class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vence em breve</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ stats.vencendo }}</p>
-          <p class="text-[10px] text-slate-400 mt-0.5">próx. 30 dias</p>
+          <p class="f8-stat-label">Vence em breve</p>
+          <p class="f8-stat text-xl md:text-2xl mt-0.5 text-amber-600">{{ stats.vencendo }}</p>
+          <p class="text-[10px] text-muted-foreground mt-0.5">próx. 30 dias</p>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-green-400 flex items-center justify-center shadow-md shrink-0">
-          <CheckCircle2 class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-success/15 text-success flex items-center justify-center shrink-0">
+          <CheckCircle2 class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pagos</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ stats.pagos }}</p>
-          <p class="text-[10px] text-slate-400 mt-0.5">em dia</p>
+          <p class="f8-stat-label">Pagos</p>
+          <p class="f8-stat text-xl md:text-2xl mt-0.5 text-success">{{ stats.pagos }}</p>
+          <p class="text-[10px] text-muted-foreground mt-0.5">em dia</p>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-400 flex items-center justify-center shadow-md shrink-0">
-          <DollarSign class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-600 flex items-center justify-center shrink-0">
+          <DollarSign class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pendente</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ formatBRL(stats.pendingAmount) }}</p>
-          <p class="text-[10px] text-slate-400 mt-0.5">Pago: {{ formatBRL(stats.paidAmount) }}</p>
+          <p class="f8-stat-label">Pendente</p>
+          <p class="f8-stat text-lg md:text-xl mt-0.5 truncate">{{ formatBRL(stats.pendingAmount) }}</p>
+          <p class="text-[10px] text-muted-foreground mt-0.5 truncate">Pago: {{ formatBRL(stats.paidAmount) }}</p>
         </div>
       </div>
     </div>
 
     <!-- Filtros e Busca -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+    <div class="bg-card border border-border rounded-xl p-4 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <div class="flex items-center gap-2">
-          <FileCheck2 class="w-5 h-5 text-indigo-600" />
-          <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wide">Documentos e Taxas</h3>
-          <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+          <FileCheck2 class="w-4 h-4 text-primary" />
+          <h3 class="font-bold text-foreground text-sm uppercase tracking-wider">Lançamentos de Documentos</h3>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-semibold">
             {{ filtered.length }}
           </span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <div class="relative">
-            <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <input
               v-model="search"
               placeholder="Buscar placa, órgão, taxa..."
-              class="pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-300 w-48 transition-all"
+              class="ui-input pl-8 h-8 text-xs w-48"
             />
           </div>
-          <select v-model="statusFilter" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white">
+          <select v-model="statusFilter" class="ui-input h-8 text-xs w-auto">
             <option value="all">Todos os status</option>
             <option value="vencido">Vencidos</option>
             <option value="vencendo">Vence em breve</option>
             <option value="em_dia">Em dia</option>
             <option value="pago">Pagos</option>
           </select>
-          <select v-model="docTypeFilter" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white">
+          <select v-model="docTypeFilter" class="ui-input h-8 text-xs w-auto">
             <option value="all">Todos os tipos</option>
             <option v-for="t in docTypeList" :key="t" :value="t">{{ t }}</option>
           </select>
-          <select v-model="plateFilter" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white">
+          <select v-model="plateFilter" class="ui-input h-8 text-xs w-auto">
             <option value="all">Todas as placas</option>
             <option v-for="p in plateList" :key="p" :value="p">{{ p }}</option>
           </select>
-          <button
+          <Button
             v-if="hasActiveFilters"
+            variant="ghost"
+            size="sm"
             @click="clearFilters"
-            class="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+            class="h-8 text-xs gap-1 text-muted-foreground hover:text-destructive"
           >
             <X class="w-3.5 h-3.5" />
             Limpar
-          </button>
+          </Button>
         </div>
       </div>
 

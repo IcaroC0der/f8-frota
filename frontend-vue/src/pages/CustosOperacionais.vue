@@ -83,10 +83,10 @@ const avgMonthly = computed(() => {
 });
 
 const stats = computed(() => [
-  { label: "Custo Total", value: formatBRL(total.value), sub: `${filtered.value.length} lançamentos`, icon: DollarSign, tone: "bg-primary/15 text-primary-hover", highlight: true },
-  { label: "Lançamentos", value: filtered.value.length, sub: `${costList.value.length} tipos de custo`, icon: ClipboardList, tone: "bg-accent/10 text-accent" },
-  { label: "Média Diária", value: formatBRL(avgDaily.value), sub: "por dia", icon: CalendarDays, tone: "bg-warning/10 text-warning" },
-  { label: "Média Mensal", value: formatBRL(avgMonthly.value), sub: "por mês", icon: TrendingUp, tone: "bg-success/10 text-success" },
+  { label: "Custo Total", value: formatBRL(total.value), sub: `${filtered.value.length} lançamentos`, icon: DollarSign, tone: "bg-brand-500/15 text-ink dark:text-brand-400", highlight: true },
+  { label: "Lançamentos", value: filtered.value.length, sub: `${costList.value.length} tipos de custo`, icon: ClipboardList, tone: "bg-violet-500/15 text-violet-600" },
+  { label: "Média Diária", value: formatBRL(avgDaily.value), sub: "por dia", icon: CalendarDays, tone: "bg-amber-500/15 text-amber-600" },
+  { label: "Média Mensal", value: formatBRL(avgMonthly.value), sub: "por mês", icon: TrendingUp, tone: "bg-success/15 text-success" },
 ]);
 
 /* ---------- cor por tipo de custo (consistente donut ↔ pill da tabela) ---------- */

@@ -305,12 +305,12 @@ function handleExportPDF() {
       :icon="Receipt"
     >
       <template #actions>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
           <Button variant="outline" @click="handleExportPDF" class="gap-2">
             <Download class="w-4 h-4" />
             Exportar PDF
           </Button>
-          <Button variant="default" @click="openCreate" class="gap-2 shadow-md shadow-emerald-500/20 bg-emerald-600 hover:bg-emerald-700">
+          <Button variant="default" @click="openCreate" class="gap-2 shadow-sm">
             <Plus class="w-4 h-4" />
             Novo Faturamento
           </Button>
@@ -320,84 +320,84 @@ function handleExportPDF() {
 
     <!-- Summary Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-green-400 flex items-center justify-center shadow-md shrink-0">
-          <DollarSign class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
+          <DollarSign class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Receita Faturada</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ formatBRL(stats.receita) }}</p>
+          <p class="f8-stat-label">Receita Faturada</p>
+          <p class="f8-stat text-lg md:text-xl text-emerald-600 mt-0.5 truncate">{{ formatBRL(stats.receita) }}</p>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-400 flex items-center justify-center shadow-md shrink-0">
-          <TrendingUp class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-teal-500/15 text-teal-600 flex items-center justify-center shrink-0">
+          <TrendingUp class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Frete</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ formatBRL(stats.frete) }}</p>
+          <p class="f8-stat-label">Frete</p>
+          <p class="f8-stat text-lg md:text-xl text-teal-600 mt-0.5 truncate">{{ formatBRL(stats.frete) }}</p>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-400 flex items-center justify-center shadow-md shrink-0">
-          <Route class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-info/15 text-info flex items-center justify-center shrink-0">
+          <Route class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">KM Rodado</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ formatNum(stats.km) }}</p>
-          <p class="text-[10px] text-slate-400 mt-0.5">{{ stats.viagens }} viagens</p>
+          <p class="f8-stat-label">KM Rodado</p>
+          <p class="f8-stat text-lg md:text-xl mt-0.5 truncate">{{ formatNum(stats.km) }}</p>
+          <p class="text-[10px] text-muted-foreground mt-0.5">{{ stats.viagens }} viagens</p>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-400 flex items-center justify-center shadow-md shrink-0">
-          <PackageCheck class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-600 flex items-center justify-center shrink-0">
+          <PackageCheck class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Entregas</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ formatNum(stats.entregas) }}</p>
+          <p class="f8-stat-label">Entregas</p>
+          <p class="f8-stat text-lg md:text-xl mt-0.5 truncate">{{ formatNum(stats.entregas) }}</p>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500 to-red-400 flex items-center justify-center shadow-md shrink-0">
-          <TrendingDown class="w-5 h-5 text-white" />
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 flex items-center justify-center shrink-0">
+          <TrendingDown class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Custo Frota</p>
-          <p class="text-lg font-extrabold text-slate-900 leading-tight">{{ formatBRL(custoTotal) }}</p>
-          <p class="text-[10px] text-slate-400 mt-0.5">no período</p>
+          <p class="f8-stat-label">Custo Frota</p>
+          <p class="f8-stat text-lg md:text-xl text-rose-600 mt-0.5 truncate">{{ formatBRL(custoTotal) }}</p>
+          <p class="text-[10px] text-muted-foreground mt-0.5">no período</p>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-100 rounded-2xl shadow-sm p-4 flex items-center gap-3">
+      <div class="bg-card border border-border rounded-xl shadow-sm p-4 flex items-center gap-3.5">
         <div
-          class="w-11 h-11 rounded-xl flex items-center justify-center shadow-md shrink-0"
-          :class="stats.resultado >= 0 ? 'bg-gradient-to-br from-emerald-600 to-green-500' : 'bg-gradient-to-br from-red-600 to-rose-500'"
+          class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+          :class="stats.resultado >= 0 ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'"
         >
-          <component :is="stats.resultado >= 0 ? TrendingUp : TrendingDown" class="w-5 h-5 text-white" />
+          <component :is="stats.resultado >= 0 ? TrendingUp : TrendingDown" class="w-5 h-5" />
         </div>
         <div class="min-w-0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Resultado</p>
+          <p class="f8-stat-label">Resultado</p>
           <p
-            class="text-lg font-extrabold leading-tight"
+            class="f8-stat text-lg md:text-xl mt-0.5 truncate"
             :class="stats.resultado >= 0 ? 'text-emerald-600' : 'text-rose-600'"
           >
             {{ formatBRL(stats.resultado) }}
           </p>
-          <p class="text-[10px] text-slate-400 mt-0.5">{{ stats.margem.toFixed(1) }}% margem</p>
+          <p class="text-[10px] text-muted-foreground mt-0.5">{{ stats.margem.toFixed(1) }}% margem</p>
         </div>
       </div>
     </div>
 
     <!-- Tabela de Rentabilidade -->
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-      <div class="flex items-center gap-2 p-4 border-b border-slate-100 bg-slate-50/50">
+    <div class="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+      <div class="flex items-center gap-2 p-4 border-b border-border bg-muted/30">
         <ArrowUpRight class="w-4 h-4 text-emerald-600" />
-        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Rentabilidade por Veículo</h3>
-        <span class="text-xs text-slate-400">· Receita x Custo no período</span>
+        <h3 class="text-sm font-bold text-foreground uppercase tracking-wider">Rentabilidade por Veículo</h3>
+        <span class="text-xs text-muted-foreground">· Receita x Custo no período</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
@@ -483,51 +483,53 @@ function handleExportPDF() {
       </div>
     </div>
 
-    <!-- Lançamentos de Faturamento -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+    <!-- Filtros e Lançamentos -->
+    <div class="bg-card border border-border rounded-xl p-4 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <div class="flex items-center gap-2">
-          <Receipt class="w-5 h-5 text-emerald-600" />
-          <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wide">Lançamentos de Faturamento</h3>
-          <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+          <Receipt class="w-4 h-4 text-primary" />
+          <h3 class="font-bold text-foreground text-sm uppercase tracking-wider">Lançamentos de Faturamento</h3>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-semibold">
             {{ filtered.length }}
           </span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <div class="relative">
-            <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <input
               v-model="search"
               placeholder="Buscar cliente, placa, nota..."
-              class="pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-emerald-300 w-48 transition-all"
+              class="ui-input pl-8 h-8 text-xs w-48"
             />
           </div>
           <input
             type="date"
             v-model="filters.from"
-            class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white"
+            class="ui-input h-8 text-xs w-auto"
           />
           <input
             type="date"
             v-model="filters.to"
-            class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white"
+            class="ui-input h-8 text-xs w-auto"
           />
-          <select v-model="filters.plate" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white">
+          <select v-model="filters.plate" class="ui-input h-8 text-xs w-auto">
             <option value="all">Todas as placas</option>
             <option v-for="p in plateList" :key="p" :value="p">{{ p }}</option>
           </select>
-          <select v-model="filters.cliente" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white">
+          <select v-model="filters.cliente" class="ui-input h-8 text-xs w-auto">
             <option value="all">Todos os clientes</option>
             <option v-for="c in clientList" :key="c" :value="c">{{ c }}</option>
           </select>
-          <button
+          <Button
             v-if="hasActiveFilters"
+            variant="ghost"
+            size="sm"
             @click="clearFilters"
-            class="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+            class="h-8 text-xs gap-1 text-muted-foreground hover:text-destructive"
           >
             <X class="w-3.5 h-3.5" />
             Limpar
-          </button>
+          </Button>
         </div>
       </div>
 

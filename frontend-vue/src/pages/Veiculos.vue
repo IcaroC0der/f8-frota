@@ -58,10 +58,10 @@ function clearFilters() {
 }
 
 const stats = computed(() => [
-  { label: "Total de Veículos", value: items.value.length, icon: Truck, tone: "bg-primary/15 text-primary-hover", highlight: true },
-  { label: "Com Rastreador", value: items.value.filter((v) => v.tracker).length, icon: Wifi, tone: "bg-success/10 text-success" },
-  { label: "Sem Rastreador", value: items.value.filter((v) => !v.tracker).length, icon: WifiOff, tone: "bg-warning/10 text-warning" },
-  { label: "Categorias", value: new Set(items.value.map((v) => v.category_name)).size, icon: Tag, tone: "bg-accent/10 text-accent" },
+  { label: "Total de Veículos", value: items.value.length, icon: Truck, tone: "bg-brand-500/15 text-ink dark:text-brand-400", highlight: true },
+  { label: "Com Rastreador", value: items.value.filter((v) => v.tracker).length, icon: Wifi, tone: "bg-success/15 text-success" },
+  { label: "Sem Rastreador", value: items.value.filter((v) => !v.tracker).length, icon: WifiOff, tone: "bg-warning/15 text-warning" },
+  { label: "Categorias", value: new Set(items.value.map((v) => v.category_name)).size, icon: Tag, tone: "bg-info/15 text-info" },
 ]);
 
 const columns = [
