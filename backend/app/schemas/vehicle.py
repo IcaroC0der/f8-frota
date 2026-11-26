@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -14,6 +15,7 @@ class VehicleBase(BaseModel):
     year: str | None = None
     company: str | None = None
     driver: str | None = None
+    weight_class: Literal["leve", "pesado"] | None = None
     tracker: bool = False
     is_active: bool = True
 
@@ -33,6 +35,7 @@ class VehicleUpdate(BaseModel):
     year: str | None = None
     company: str | None = None
     driver: str | None = None
+    weight_class: Literal["leve", "pesado"] | None = None
     tracker: bool | None = None
     is_active: bool | None = None
 

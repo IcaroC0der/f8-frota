@@ -8,8 +8,9 @@ import {
   billingRecords, vehicles, fuelRecords, maintenanceRecords, operationalCostRecords,
   type BillingRecord, type Vehicle, type FuelRecord, type MaintenanceRecord, type OperationalCostRecord
 } from "@/services/api";
+import { toast } from "vue-sonner";
 import { useResource } from "@/composables/useResource";
-import { formatBRL, formatNum, formatDate } from "@/lib/utils";
+import { formatBRL, formatNum, formatDate, currentMonthRange } from "@/lib/utils";
 import { exportFaturamentoPDF } from "@/lib/exportFaturamentoPDF";
 import PageHeader from "@/components/ui/PageHeader.vue";
 import Modal from "@/components/ui/Modal.vue";
@@ -34,7 +35,9 @@ const deleteId = ref<string | null>(null);
 const PAGE_SIZE = 10;
 const currentPage = ref(1);
 const search = ref("");
-const filters = reactive({ from: "", to: "", plate: "all", cliente: "all" });
+// Visão padrão: mês corrente (a "Limpar" volta para todo o período).
+const month = currentMonthRange();
+const filters = reactive({ from: month.from, to: month.to, plate: "all", cliente: "all" });
 
 const form = reactive({
   date: new Date().toISOString().slice(0, 10),
@@ -46,6 +49,10 @@ const form = reactive({
   qt_entregue: "" as string | number,
   valor_frete: "" as string | number,
   valor_faturado: "" as string | number,
+  daily_expenses: "" as string | number,
+  helper_name: "",
+  km_inicial: "" as string | number,
+  km_final: "" as string | number,
   tipo_carga: "",
   motorista: "",
   cliente: "",
@@ -232,6 +239,10 @@ function openCreate() {
     qt_entregue: "",
     valor_frete: "",
     valor_faturado: "",
+    daily_expenses: "",
+    helper_name: "",
+    km_inicial: "",
+    km_final: "",
     tipo_carga: "",
     motorista: "",
     cliente: "",
@@ -254,6 +265,10 @@ function openEdit(r: BillingRecord) {
     qt_entregue: r.qt_entregue ?? "",
     valor_frete: r.valor_frete ?? "",
     valor_faturado: r.valor_faturado,
+    daily_expenses: r.daily_expenses ?? "",
+    helper_name: r.helper_name || "",
+    km_inicial: r.km_inicial ?? "",
+    km_final: r.km_final ?? "",
     tipo_carga: r.tipo_carga || "",
     motorista: r.motorista || "",
     cliente: r.cliente || "",
@@ -264,10 +279,23 @@ function openEdit(r: BillingRecord) {
   isModalOpen.value = true;
 }
 
+const num = (v: string | number) => (v === "" ? null : Number(v));
+
 async function handleSave() {
+  const kmInicial = num(form.km_inicial);
+  const kmFinal = num(form.km_final);
+  if (kmInicial !== null && kmFinal !== null && kmFinal < kmInicial) {
+    return toast.error("KM final não pode ser menor que o KM inicial");
+  }
+  // KM rodado vem da diferença quando não foi informado à mão.
+  const kmRodado = num(form.km_rodado) ?? (kmInicial !== null && kmFinal !== null ? kmFinal - kmInicial : null);
   const payload = {
     ...form,
-    km_rodado: form.km_rodado === "" ? null : Number(form.km_rodado),
+    km_inicial: kmInicial,
+    km_final: kmFinal,
+    daily_expenses: num(form.daily_expenses),
+    helper_name: form.helper_name.trim() || null,
+    km_rodado: kmRodado,
     num_viagens: form.num_viagens === "" ? null : Number(form.num_viagens),
     qt_entregue: form.qt_entregue === "" ? null : Number(form.qt_entregue),
     valor_frete: form.valor_frete === "" ? null : Number(form.valor_frete),
@@ -576,6 +604,7 @@ function handleExportPDF() {
               <td class="py-3 px-3">
                 <span class="font-semibold text-slate-800">{{ r.cliente || '—' }}</span>
                 <p v-if="r.motorista" class="text-xs text-slate-400">{{ r.motorista }}</p>
+                <p v-if="r.helper_name" class="text-xs text-slate-400">Ajudante: {{ r.helper_name }}</p>
               </td>
               <td class="py-3 px-3 text-xs text-slate-600">
                 <span>{{ r.tipo_carga || '—' }}</span>
@@ -583,6 +612,9 @@ function handleExportPDF() {
               </td>
               <td class="py-3 px-3 text-right text-xs tabular-nums text-slate-600 whitespace-nowrap">
                 {{ formatNum(r.km_rodado) }} km
+                <span v-if="r.km_inicial != null && r.km_final != null" class="text-slate-400 block text-[11px]">
+                  {{ formatNum(r.km_inicial) }} → {{ formatNum(r.km_final) }}
+                </span>
                 <span class="text-slate-400 block text-[11px]">{{ r.num_viagens || 0 }} vg</span>
               </td>
               <td class="py-3 px-3 text-right text-xs tabular-nums text-slate-600 whitespace-nowrap">
@@ -590,6 +622,7 @@ function handleExportPDF() {
               </td>
               <td class="py-3 px-3 text-right text-xs tabular-nums text-slate-600 whitespace-nowrap">
                 {{ r.valor_frete ? formatBRL(r.valor_frete) : '—' }}
+                <span v-if="r.daily_expenses" class="text-slate-400 block text-[11px]">Desp.: {{ formatBRL(r.daily_expenses) }}</span>
               </td>
               <td class="py-3 px-3 text-right font-bold text-sm tabular-nums text-emerald-600 whitespace-nowrap">
                 {{ formatBRL(r.valor_faturado) }}
@@ -701,6 +734,45 @@ function handleExportPDF() {
               step="0.1"
               v-model="form.km_rodado"
               placeholder="0"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-emerald-300"
+            />
+          </FormField>
+
+          <FormField label="KM Inicial">
+            <input
+              type="number"
+              min="0"
+              v-model="form.km_inicial"
+              placeholder="0"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-emerald-300"
+            />
+          </FormField>
+
+          <FormField label="KM Final">
+            <input
+              type="number"
+              min="0"
+              v-model="form.km_final"
+              placeholder="0"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-emerald-300"
+            />
+          </FormField>
+
+          <FormField label="Despesas Diárias (R$)">
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              v-model="form.daily_expenses"
+              placeholder="0,00"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-emerald-300"
+            />
+          </FormField>
+
+          <FormField label="Nome do Ajudante">
+            <input
+              v-model="form.helper_name"
+              placeholder="Nome do ajudante"
               class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-emerald-300"
             />
           </FormField>

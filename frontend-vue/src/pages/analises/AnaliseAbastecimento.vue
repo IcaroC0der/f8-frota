@@ -20,7 +20,7 @@ const vehByPlate = computed(() => {
 });
 const catOf = (r: any) => vehByPlate.value[r.plate]?.category_name || r.category_name || "Sem Categoria";
 
-const period = ref("all");
+const period = ref("month"); // visão padrão: mês corrente
 const filters = reactive({ costName: "", category: "", from: "", to: "" });
 const range = computed(() => periodRange(period.value));
 const hasActive = computed(() => period.value !== "all" || Object.values(filters).some(Boolean));

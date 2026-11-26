@@ -27,12 +27,13 @@ const categories = ref<VehicleCategory[]>([]);
 
 const filterCategory = ref("all");
 const filterCompany = ref("all");
+const filterWeight = ref("all");
 
 const dialogOpen = ref(false);
 const editing = ref<Vehicle | null>(null);
 const emptyForm = () => ({
   plate: "", category_name: "", vehicle_model: "", chassis: "",
-  renavan: "", year: "", company: "", driver: "", tracker: false, is_active: true,
+  renavan: "", year: "", company: "", driver: "", weight_class: "", tracker: false, is_active: true,
 });
 const form = reactive(emptyForm());
 
@@ -48,13 +49,19 @@ const filtered = computed(() =>
   items.value.filter((v) => {
     const catOk = filterCategory.value === "all" || v.category_name === filterCategory.value;
     const compOk = filterCompany.value === "all" || v.company === filterCompany.value;
-    return catOk && compOk;
+    const weightOk =
+      filterWeight.value === "all" ||
+      (filterWeight.value === "none" ? !v.weight_class : v.weight_class === filterWeight.value);
+    return catOk && compOk && weightOk;
   }),
 );
-const hasFilters = computed(() => filterCategory.value !== "all" || filterCompany.value !== "all");
+const hasFilters = computed(
+  () => filterCategory.value !== "all" || filterCompany.value !== "all" || filterWeight.value !== "all",
+);
 function clearFilters() {
   filterCategory.value = "all";
   filterCompany.value = "all";
+  filterWeight.value = "all";
 }
 
 const stats = computed(() => [
@@ -67,6 +74,7 @@ const stats = computed(() => [
 const columns = [
   { key: "plate", label: "Placa" },
   { key: "category_name", label: "Categoria" },
+  { key: "weight_class", label: "Porte" },
   { key: "vehicle_model", label: "Modelo" },
   { key: "year", label: "Ano" },
   { key: "company", label: "Empresa" },
@@ -85,7 +93,8 @@ function openEdit(row: Vehicle) {
     plate: row.plate ?? "", category_name: row.category_name ?? "",
     vehicle_model: row.vehicle_model ?? "", chassis: row.chassis ?? "",
     renavan: row.renavan ?? "", year: row.year ?? "", company: row.company ?? "",
-    driver: row.driver ?? "", tracker: row.tracker, is_active: row.is_active,
+    driver: row.driver ?? "", weight_class: row.weight_class ?? "",
+    tracker: row.tracker, is_active: row.is_active,
   });
   dialogOpen.value = true;
 }
@@ -93,7 +102,7 @@ function openEdit(row: Vehicle) {
 async function submit() {
   if (!form.plate.trim()) return toast.error("Informe a placa");
   if (!form.category_name) return toast.error("Selecione uma categoria");
-  const payload = { ...form, plate: form.plate.toUpperCase().trim() };
+  const payload = { ...form, plate: form.plate.toUpperCase().trim(), weight_class: form.weight_class || null };
   const ok = editing.value
     ? await update(editing.value.id, payload)
     : await create(payload);
@@ -218,6 +227,14 @@ async function exportReport() {
           <option v-for="c in companies" :key="c" :value="c">{{ c }}</option>
         </select>
       </label>
+      <label class="block"><span class="mb-1 block text-xs font-medium text-muted-foreground">Porte</span>
+        <select v-model="filterWeight" class="ui-input">
+          <option value="all">Leves e pesados</option>
+          <option value="leve">Leves</option>
+          <option value="pesado">Pesados</option>
+          <option value="none">Sem classificação</option>
+        </select>
+      </label>
     </FilterBar>
 
     <div v-if="loading" class="flex justify-center py-20"><Spinner /></div>
@@ -238,6 +255,12 @@ async function exportReport() {
           <AlertTriangle v-if="!row.category_id" class="h-3.5 w-3.5 shrink-0 text-warning" />
           <Badge tone="bg-info/10 text-info border-info/20">{{ value }}</Badge>
         </div>
+      </template>
+      <template #cell-weight_class="{ value }">
+        <Badge v-if="value" :tone="value === 'pesado' ? 'bg-warning/10 text-warning border-warning/20' : 'bg-info/10 text-info border-info/20'">
+          {{ value === "pesado" ? "Pesado" : "Leve" }}
+        </Badge>
+        <span v-else class="text-muted-foreground">—</span>
       </template>
       <template #cell-tracker="{ value }">
         <Badge v-if="value" tone="bg-success/10 text-success border-success/20"><Wifi class="h-3 w-3" /> SIM</Badge>
@@ -274,8 +297,15 @@ async function exportReport() {
         <FormField label="RENAVAN"><input v-model="form.renavan" class="ui-input" /></FormField>
         <FormField label="Ano"><input v-model="form.year" class="ui-input" placeholder="2024" /></FormField>
         <FormField label="Empresa"><input v-model="form.company" class="ui-input" /></FormField>
-        <FormField label="Motorista" class="col-span-2">
+        <FormField label="Motorista" class="col-span-2 sm:col-span-1">
           <input v-model="form.driver" class="ui-input" />
+        </FormField>
+        <FormField label="Porte" class="col-span-2 sm:col-span-1">
+          <select v-model="form.weight_class" class="ui-input">
+            <option value="">Não classificado</option>
+            <option value="leve">Leve</option>
+            <option value="pesado">Pesado</option>
+          </select>
         </FormField>
         <label class="col-span-2 flex items-center justify-between rounded-xl border bg-muted/30 p-3">
           <span class="text-sm font-medium">Rastreador</span>

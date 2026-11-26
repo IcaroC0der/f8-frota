@@ -5,7 +5,7 @@ import RelatorioManutencao from "./relatorios/RelatorioManutencao.vue";
 import RelatorioVeiculos from "./relatorios/RelatorioVeiculos.vue";
 import RelatorioCombustivel from "./relatorios/RelatorioCombustivel.vue";
 import { fuelRecords, maintenanceRecords, operationalCostRecords, vehicles } from "@/services/api";
-import { formatBRL, formatDate, formatBRLk } from "@/lib/utils";
+import { formatBRL, formatDate, formatBRLk, currentMonthRange } from "@/lib/utils";
 import PageHeader from "@/components/ui/PageHeader.vue";
 import FilterBar from "@/components/ui/FilterBar.vue";
 import Button from "@/components/ui/Button.vue";
@@ -28,13 +28,15 @@ const loading = ref(true);
 const rows = ref<Row[]>([]);
 const vehiclesList = ref<any[]>([]);
 
-const fFrom = ref("");
-const fTo = ref("");
+// Visão padrão: mês corrente.
+const fFrom = ref(currentMonthRange().from);
+const fTo = ref(currentMonthRange().to);
 const fModule = ref("all");
 const fCat = ref("");
 const fSupplier = ref("");
 const fClass = ref("");
 const fPlate = ref("");
+const fWeight = ref("");
 // Comparação de períodos (Período B).
 const compareOn = ref(false);
 const fFrom2 = ref("");
@@ -68,8 +70,15 @@ onMounted(async () => {
   }
 });
 
+const weightByPlate = computed(() => {
+  const m: Record<string, string> = {};
+  for (const v of vehiclesList.value) if (v.plate) m[v.plate] = v.weight_class || "";
+  return m;
+});
+
 // Filtros que NÃO dependem de data (reaproveitados pelos dois períodos).
 function matchesBase(r: Row) {
+  if (fWeight.value && weightByPlate.value[r.plate] !== fWeight.value) return false;
   if (fModule.value !== "all" && r.module !== fModule.value) return false;
   if (fPlate.value && r.plate !== fPlate.value) return false;
   if (fCat.value && r._cat !== fCat.value) return false;
@@ -184,7 +193,7 @@ function handlePrint() {
 function clearFilters() {
   fModule.value = "all";
   fFrom.value = ""; fTo.value = "";
-  fCat.value = ""; fSupplier.value = ""; fClass.value = ""; fPlate.value = "";
+  fCat.value = ""; fSupplier.value = ""; fClass.value = ""; fPlate.value = ""; fWeight.value = "";
   compareOn.value = false; fFrom2.value = ""; fTo2.value = "";
 }
 
@@ -254,6 +263,9 @@ const moduleTone: Record<string, string> = {
         </label>
         <label class="block"><span class="mb-1 block text-xs font-medium text-muted-foreground uppercase">Categoria</span>
           <select v-model="fCat" class="ui-input"><option value="">Todas</option><option v-for="c in catsOptions" :key="c" :value="c">{{ c }}</option></select>
+        </label>
+        <label class="block"><span class="mb-1 block text-xs font-medium text-muted-foreground uppercase">Porte</span>
+          <select v-model="fWeight" class="ui-input"><option value="">Leves e pesados</option><option value="leve">Leves</option><option value="pesado">Pesados</option></select>
         </label>
         <label class="block"><span class="mb-1 block text-xs font-medium text-muted-foreground uppercase">Fornecedor</span>
           <select v-model="fSupplier" class="ui-input"><option value="">Todos</option><option v-for="s in supplierOptions" :key="s" :value="s">{{ s }}</option></select>

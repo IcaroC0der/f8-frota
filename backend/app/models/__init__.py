@@ -14,6 +14,9 @@ from app.models.vehicle_category import VehicleCategory
 
 from app.models.vehicle_document import VehicleDocument
 from app.models.billing_record import BillingRecord
+from app.models.driver import Driver
+from app.models.tire import Tire, TireMovement
+from app.models.traffic_fine import TrafficFine
 
 __all__ = [
     "Base",
@@ -29,4 +32,8 @@ __all__ = [
     "VehicleCategory",
     "VehicleDocument",
     "BillingRecord",
+    "Driver",
+    "Tire",
+    "TireMovement",
+    "TrafficFine",
 ]

@@ -4,7 +4,7 @@ import uuid
 from datetime import date
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Date, ForeignKey, Numeric, String, Uuid
+from sqlalchemy import Date, ForeignKey, Integer, Numeric, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, Base44Mixin
@@ -33,6 +33,11 @@ class BillingRecord(Base44Mixin, Base):
     valor_frete: Mapped[float | None] = mapped_column(Numeric(12, 2), nullable=True)
     valor_faturado: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
     
+    daily_expenses: Mapped[float | None] = mapped_column(Numeric(12, 2), nullable=True)
+    helper_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    km_inicial: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    km_final: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
     tipo_carga: Mapped[str | None] = mapped_column(String(100), nullable=True)
     motorista: Mapped[str | None] = mapped_column(String(255), nullable=True)
     cliente: Mapped[str | None] = mapped_column(String(255), nullable=True)

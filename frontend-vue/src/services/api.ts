@@ -68,6 +68,7 @@ export interface Vehicle extends Base44Fields {
   year: string | null;
   company: string | null;
   driver: string | null;
+  weight_class: "leve" | "pesado" | null;
   tracker: boolean;
   is_active: boolean;
 }
@@ -177,11 +178,70 @@ export interface BillingRecord extends Base44Fields {
   qt_entregue: number | null;
   valor_frete: number | null;
   valor_faturado: number;
+  daily_expenses: number | null;
+  helper_name: string | null;
+  km_inicial: number | null;
+  km_final: number | null;
   tipo_carga: string | null;
   motorista: string | null;
   cliente: string | null;
   tipo_operacao: string | null;
   nota_numero: string | null;
+  observation: string | null;
+}
+
+export interface Driver extends Base44Fields {
+  name: string;
+  cnh_number: string | null;
+  cnh_category: string | null;
+  cnh_expiry: string | null;
+  is_active: boolean;
+  observation: string | null;
+}
+
+export interface TrafficFine extends Base44Fields {
+  plate: string;
+  vehicle_id: string | null;
+  driver_id: string | null;
+  driver_name: string | null;
+  fine_date: string;
+  due_date: string;
+  amount: number;
+  description: string | null;
+  paid: boolean;
+  payment_date: string | null;
+  attachment_url: string | null;
+  observation: string | null;
+}
+
+export type TireStatus = "estoque" | "em_uso" | "descartado";
+export type TireMovementType = "montagem" | "retirada" | "recapagem" | "troca_posicao";
+
+export interface Tire extends Base44Fields {
+  code: string;
+  dot: string | null;
+  brand: string | null;
+  model: string | null;
+  status: TireStatus;
+  retread_count: number;
+  vehicle_id: string | null;
+  plate: string | null;
+  position: string | null;
+  observation: string | null;
+  max_retreads: number;
+  retread_alert: boolean;
+}
+
+export interface TireMovement extends Base44Fields {
+  tire_id: string;
+  date: string;
+  movement_type: TireMovementType;
+  vehicle_id: string | null;
+  plate: string | null;
+  position: string | null;
+  km: number | null;
+  reason: string | null;
+  service: string | null;
   observation: string | null;
 }
 
@@ -267,6 +327,17 @@ export const operationalCostRecords = createResource<OperationalCostRecord>(
 );
 export const vehicleDocuments = createResource<VehicleDocument>("/vehicle-documents");
 export const billingRecords = createResource<BillingRecord>("/billing-records");
+export const drivers = createResource<Driver>("/drivers");
+export const trafficFines = createResource<TrafficFine>("/traffic-fines");
+export const tires = createResource<Tire>("/tires");
+
+/** Movimentações de pneu: só listar e criar (a API recalcula o estado do pneu). */
+export const tireMovements = {
+  list: (params: ListParams & { tire_id?: string } = {}) =>
+    http.get<TireMovement[]>("/tire-movements", { params }).then((r) => r.data),
+  create: (payload: Payload<TireMovement>) =>
+    http.post<TireMovement>("/tire-movements", payload).then((r) => r.data),
+};
 export const users = createResource<User>("/users");
 
 // ─────────── Atalhos nomeados (estilo pedido: getVehicles, etc.) ──────
@@ -320,5 +391,9 @@ export default {
   operationalCostRecords,
   vehicleDocuments,
   billingRecords,
+  drivers,
+  trafficFines,
+  tires,
+  tireMovements,
   users,
 };

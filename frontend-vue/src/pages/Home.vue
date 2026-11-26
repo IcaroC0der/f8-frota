@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { Fuel, Wrench, DollarSign, Truck, BarChart2, FileCheck2, Receipt, TrendingUp, ArrowRight } from "lucide-vue-next";
 import { vehicles, fuelRecords, maintenanceRecords, operationalCostRecords, billingRecords, vehicleDocuments } from "@/services/api";
-import { formatBRL, formatNum } from "@/lib/utils";
+import { formatBRL, formatNum, currentMonthRange } from "@/lib/utils";
 import { getDocStatus, STATUS } from "@/lib/documentStatus";
 import Spinner from "@/components/ui/Spinner.vue";
 
@@ -24,7 +24,7 @@ const oper = ref<any[]>([]);
 const billings = ref<any[]>([]);
 const docs = ref<any[]>([]);
 const fleet = ref<any[]>([]);
-const period = ref<"30d" | "all">("30d");
+const period = ref<"month" | "30d" | "all">("month");
 
 onMounted(async () => {
   try {
@@ -43,6 +43,7 @@ onMounted(async () => {
 
 const since = computed(() => {
   if (period.value === "all") return null;
+  if (period.value === "month") return currentMonthRange().from;
   const d = new Date();
   d.setDate(d.getDate() - 30);
   return d.toISOString().slice(0, 10);
@@ -95,6 +96,7 @@ const dateLabel = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numer
       <div class="flex items-center gap-2">
         <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Período:</span>
         <select v-model="period" class="ui-input h-9 w-auto text-xs font-medium">
+          <option value="month">Este mês</option>
           <option value="30d">Últimos 30 dias</option>
           <option value="all">Todo o histórico</option>
         </select>

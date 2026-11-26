@@ -19,13 +19,13 @@ const catOf = (r: any) => vehByPlate.value[r.plate]?.category_name || r.category
 const val = (r: any) => Number(r.total_value || 0);
 
 /* ---- Filtros ---- */
-const period = ref("all");
-const filters = reactive({ costType: "", category: "", from: "", to: "", plates: [] as string[] });
+const period = ref("month"); // visão padrão: mês corrente
+const filters = reactive({ costType: "", category: "", weight: "", from: "", to: "", plates: [] as string[] });
 const range = computed(() => periodRange(period.value));
-const hasActive = computed(() => period.value !== "all" || !!filters.costType || !!filters.category || !!filters.from || !!filters.to || filters.plates.length > 0);
+const hasActive = computed(() => period.value !== "all" || !!filters.costType || !!filters.category || !!filters.weight || !!filters.from || !!filters.to || filters.plates.length > 0);
 function clearAll() {
   period.value = "all";
-  filters.costType = filters.category = filters.from = filters.to = "";
+  filters.costType = filters.category = filters.weight = filters.from = filters.to = "";
   filters.plates = [];
 }
 
@@ -75,6 +75,7 @@ const filtered = computed(() =>
     if (filters.to && d > filters.to) return false;
     if (filters.costType && (r.cost_type || "") !== filters.costType) return false;
     if (filters.category && r._cat !== filters.category) return false;
+    if (filters.weight && vehByPlate.value[r.plate]?.weight_class !== filters.weight) return false;
     if (filters.plates.length && !filters.plates.includes(r.plate)) return false;
     return true;
   }),
@@ -84,7 +85,11 @@ const filtered = computed(() =>
 const totalCost = computed(() => filtered.value.reduce((s, r) => s + val(r), 0));
 const uniquePlatesCount = computed(() => {
   if (filters.plates.length) return filters.plates.length;
-  if (filters.category) return props.vehicles.filter((v) => v.category_name === filters.category).length;
+  if (filters.category || filters.weight) {
+    return props.vehicles.filter(
+      (v) => (!filters.category || v.category_name === filters.category) && (!filters.weight || v.weight_class === filters.weight),
+    ).length;
+  }
   return props.vehicles.length;
 });
 
@@ -168,6 +173,7 @@ const sortedVehicles = computed(() => {
     .filter((v) => {
       if (!v.plate) return false;
       if (filters.category && v.category_name !== filters.category) return false;
+      if (filters.weight && v.weight_class !== filters.weight) return false;
       if (filters.plates.length && !filters.plates.includes(v.plate)) return false;
       return !q || v.plate.toUpperCase().includes(q) || (v.vehicle_model || "").toUpperCase().includes(q);
     })
@@ -260,6 +266,9 @@ const modBadge = (mod: string) =>
       </label>
       <label class="block"><span class="mb-1 block text-xs font-medium text-muted-foreground">Categoria de Custo</span>
         <select v-model="filters.category" class="ui-input"><option value="">Todos</option><option v-for="c in catOptions" :key="c" :value="c">{{ c }}</option></select>
+      </label>
+      <label class="block"><span class="mb-1 block text-xs font-medium text-muted-foreground">Porte</span>
+        <select v-model="filters.weight" class="ui-input"><option value="">Leves e pesados</option><option value="leve">Leves</option><option value="pesado">Pesados</option></select>
       </label>
       <label class="block"><span class="mb-1 block text-xs font-medium text-muted-foreground">De</span><input v-model="filters.from" type="date" class="ui-input" /></label>
       <label class="block"><span class="mb-1 block text-xs font-medium text-muted-foreground">Até</span><input v-model="filters.to" type="date" class="ui-input" /></label>

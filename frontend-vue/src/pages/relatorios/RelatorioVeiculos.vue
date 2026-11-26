@@ -11,7 +11,7 @@ import {
 import {
   fuelRecords, maintenanceRecords, operationalCostRecords, vehicles as vehiclesApi,
 } from "@/services/api";
-import { formatBRL } from "@/lib/utils";
+import { formatBRL, currentMonthRange } from "@/lib/utils";
 import {
   getCostCategory, aggregateByPlate, buildFuelPriceSummary, buildFleetMetrics,
   type VeiculoRow,
@@ -35,7 +35,8 @@ const showFilters = ref(true);
 const search = ref("");
 const sortBy = ref("total_desc");
 const plateSearch = ref("");
-const filters = ref({ dateFrom: "", dateTo: "", plates: [] as string[], category: "Todos", costType: "Todos" });
+// Visão padrão: mês corrente ("Limpar" volta para todo o período).
+const filters = ref({ dateFrom: currentMonthRange().from, dateTo: currentMonthRange().to, plates: [] as string[], category: "Todos", costType: "Todos", weightClass: "Todos" });
 
 const fuel = ref<any[]>([]);
 const maint = ref<any[]>([]);
@@ -57,9 +58,9 @@ onMounted(async () => {
 });
 
 const plateVehicleMap = computed(() => {
-  const map: Record<string, { category: string; model: string }> = {};
+  const map: Record<string, { category: string; model: string; weight: string }> = {};
   for (const v of vehicleList.value) {
-    if (v.plate) map[v.plate] = { category: v.category_name || "", model: v.vehicle_model || "" };
+    if (v.plate) map[v.plate] = { category: v.category_name || "", model: v.vehicle_model || "", weight: v.weight_class || "" };
   }
   return map;
 });
@@ -90,6 +91,7 @@ const filtered = computed(() =>
     if (f.dateTo && (r.date ?? "") > f.dateTo) return false;
     if (f.costType !== "Todos" && r._type !== f.costType) return false;
     if (f.category !== "Todos" && getCostCategory(r) !== f.category) return false;
+    if (f.weightClass !== "Todos" && plateVehicleMap.value[r.plate ?? ""]?.weight !== f.weightClass) return false;
     if (f.plates.length > 0 && !f.plates.includes(r.plate ?? "")) return false;
     return true;
   }),
@@ -128,10 +130,10 @@ const visiblePlateOptions = computed(() => {
 
 const hasActiveFilters = computed(() => {
   const f = filters.value;
-  return !!f.dateFrom || !!f.dateTo || f.plates.length > 0 || f.category !== "Todos" || f.costType !== "Todos";
+  return !!f.dateFrom || !!f.dateTo || f.plates.length > 0 || f.category !== "Todos" || f.costType !== "Todos" || f.weightClass !== "Todos";
 });
 function clearFilters() {
-  filters.value = { dateFrom: "", dateTo: "", plates: [], category: "Todos", costType: "Todos" };
+  filters.value = { dateFrom: "", dateTo: "", plates: [], category: "Todos", costType: "Todos", weightClass: "Todos" };
 }
 function togglePlate(p: string) {
   const f = filters.value;
@@ -224,6 +226,14 @@ function handleExportExcel() {
           <label class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Categoria de Custo</label>
           <select v-model="filters.category" class="ui-input text-xs">
             <option v-for="c in filterOptions.categories" :key="c" :value="c">{{ c }}</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Porte do Veículo</label>
+          <select v-model="filters.weightClass" class="ui-input text-xs">
+            <option value="Todos">Leves e pesados</option>
+            <option value="leve">Leves</option>
+            <option value="pesado">Pesados</option>
           </select>
         </div>
         <div>

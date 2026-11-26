@@ -16,6 +16,10 @@ from app.api.routers import (
     vehicles,
     vehicle_documents,
     billing_records,
+    drivers,
+    traffic_fines,
+    tires,
+    tire_movements,
 )
 
 api_router = APIRouter()
@@ -33,3 +37,7 @@ api_router.include_router(operational_cost_records.router)
 api_router.include_router(upload.router)
 api_router.include_router(vehicle_documents.router)
 api_router.include_router(billing_records.router)
+api_router.include_router(drivers.router)
+api_router.include_router(traffic_fines.router)
+api_router.include_router(tires.router)
+api_router.include_router(tire_movements.router)

@@ -22,7 +22,7 @@ const catOf = (r: any) => vehByPlate.value[r.plate]?.category_name || r.category
 const isPrev = (c?: string) => !!c && c.toUpperCase().includes("PREVENTIV");
 const isCorr = (c?: string) => !!c && c.toUpperCase().includes("CORRETIV");
 
-const period = ref("all");
+const period = ref("month"); // visão padrão: mês corrente
 const filters = reactive({ classification: "", category: "", plate: "", from: "", to: "" });
 const range = computed(() => periodRange(period.value));
 const hasActive = computed(() => period.value !== "all" || Object.values(filters).some(Boolean));

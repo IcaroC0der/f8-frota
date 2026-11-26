@@ -32,6 +32,8 @@ class Vehicle(Base44Mixin, Base):
     year: Mapped[str | None] = mapped_column(String(10), nullable=True)
     company: Mapped[str | None] = mapped_column(String(255), nullable=True)
     driver: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # leve | pesado (critério ainda em definição pela operação)
+    weight_class: Mapped[str | None] = mapped_column(String(10), nullable=True, index=True)
     tracker: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 

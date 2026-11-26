@@ -29,6 +29,10 @@ export function formatNum(value: number | null | undefined): string {
 /** Intervalo de datas a partir de um preset (all/30d/90d/1y/month). */
 export function periodRange(preset: string): { start: string | null; end: string | null } {
   if (preset === "all") return { start: null, end: null };
+  if (preset === "month") {
+    const m = currentMonthRange();
+    return { start: m.from, end: m.to };
+  }
   const now = new Date();
   const end = now.toISOString().slice(0, 10);
   const start = new Date(now);
@@ -44,4 +48,15 @@ export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   const [y, m, d] = iso.slice(0, 10).split("-");
   return `${d}/${m}/${y}`;
+}
+
+/** Primeiro e último dia do mês corrente (YYYY-MM-DD) — filtro inicial padrão das telas de período. */
+export function currentMonthRange(): { from: string; to: string } {
+  const now = new Date();
+  const iso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return {
+    from: iso(new Date(now.getFullYear(), now.getMonth(), 1)),
+    to: iso(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+  };
 }

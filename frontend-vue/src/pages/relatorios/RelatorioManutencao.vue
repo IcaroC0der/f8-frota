@@ -7,7 +7,7 @@ import { computed, onMounted, ref } from "vue";
 import { Wrench, Filter, X, ChevronDown, ChevronRight, Truck, Download } from "lucide-vue-next";
 import { Doughnut } from "vue-chartjs";
 import { maintenanceRecords, vehicles, type MaintenanceRecord, type Vehicle } from "@/services/api";
-import { formatBRL, formatDate } from "@/lib/utils";
+import { formatBRL, formatDate, currentMonthRange } from "@/lib/utils";
 import { baseOptions } from "@/lib/charts";
 import Spinner from "@/components/ui/Spinner.vue";
 import { exportManutencaoPDF } from "@/lib/exportManutencao";
@@ -36,7 +36,8 @@ const loading = ref(true);
 const records = ref<MaintenanceRecord[]>([]);
 const vehicleList = ref<Vehicle[]>([]);
 
-const filters = ref({ dateFrom: "", dateTo: "", classification: "Todos", costGroup: "Todos", plates: [] as string[] });
+// Visão padrão: mês corrente ("Limpar" volta para todo o período).
+const filters = ref({ dateFrom: currentMonthRange().from, dateTo: currentMonthRange().to, classification: "Todos", costGroup: "Todos", plates: [] as string[] });
 const search = ref("");
 const expanded = ref(new Set<string>());
 const showFilters = ref(true);
