@@ -17,6 +17,7 @@ from app.models.billing_record import BillingRecord
 from app.models.driver import Driver
 from app.models.tire import Tire, TireMovement
 from app.models.traffic_fine import TrafficFine
+from app.models.vehicle_request import VehicleRequest
 
 __all__ = [
     "Base",
@@ -36,4 +37,5 @@ __all__ = [
     "Tire",
     "TireMovement",
     "TrafficFine",
+    "VehicleRequest",
 ]

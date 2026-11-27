@@ -20,6 +20,7 @@ from app.api.routers import (
     traffic_fines,
     tires,
     tire_movements,
+    vehicle_requests,
 )
 
 api_router = APIRouter()
@@ -41,3 +42,4 @@ api_router.include_router(drivers.router)
 api_router.include_router(traffic_fines.router)
 api_router.include_router(tires.router)
 api_router.include_router(tire_movements.router)
+api_router.include_router(vehicle_requests.router)

@@ -245,6 +245,71 @@ export interface TireMovement extends Base44Fields {
   observation: string | null;
 }
 
+export type RequestStatus = "aguardando" | "definido" | "em_uso" | "devolvido";
+export type PhotoKey = "oleo" | "motor" | "arref" | "km";
+export type PhotoSet = Record<PhotoKey, string>;
+export type LatLng = [number, number];
+
+export interface RouteData {
+  o: LatLng;
+  p: LatLng[];
+  line: LatLng[] | null;
+  round_trip: boolean;
+}
+
+export interface VehicleRequest extends Base44Fields {
+  requester_id: string;
+  requester_name: string;
+  use_date: string;
+  start_time: string; // "HH:MM:SS"
+  end_time: string;
+  destination: string;
+  purpose: string;
+  notes: string | null;
+  estimated_km: number | null;
+  km_source: "rota" | "manual" | null;
+  status: RequestStatus;
+  vehicle_id: string | null;
+  plate: string | null;
+  vehicle_model: string | null;
+  pickup_at: string | null;
+  km_out: number | null;
+  return_at: string | null;
+  km_in: number | null;
+  has_route: boolean;
+  photos_pickup: PhotoSet | null;
+  photos_return: PhotoSet | null;
+}
+
+export interface VehicleRequestDetail extends VehicleRequest {
+  route: RouteData | null;
+}
+
+export interface Availability {
+  date: string;
+  reservable: number;
+  busy: { vehicle_id: string; start_time: string; end_time: string }[];
+}
+
+export interface VehicleRequestCreate {
+  use_date: string;
+  start_time: string;
+  end_time: string;
+  destination: string;
+  purpose: string;
+  notes: string | null;
+  estimated_km: number;
+  km_source: "rota" | "manual";
+  route: RouteData | null;
+}
+
+export interface StepPayload {
+  km: number;
+  date: string;
+  time: string;
+  photos: PhotoSet;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -337,6 +402,26 @@ export const tireMovements = {
     http.get<TireMovement[]>("/tire-movements", { params }).then((r) => r.data),
   create: (payload: Payload<TireMovement>) =>
     http.post<TireMovement>("/tire-movements", payload).then((r) => r.data),
+};
+/** Reservas de veículo: o fluxo (definir, retirar, devolver) é validado pela API. */
+const VR = "/vehicle-requests";
+export const vehicleRequests = {
+  list: (params: ListParams = {}) =>
+    http.get<VehicleRequest[]>(VR, { params }).then((r) => r.data),
+  get: (id: string) => http.get<VehicleRequestDetail>(`${VR}/${id}`).then((r) => r.data),
+  availability: (day: string) =>
+    http.get<Availability>(`${VR}/availability`, { params: { day } }).then((r) => r.data),
+  pendingByVehicle: (plate: string) =>
+    http.get<VehicleRequestDetail>(`${VR}/by-vehicle/${encodeURIComponent(plate)}`).then((r) => r.data),
+  create: (payload: VehicleRequestCreate) =>
+    http.post<VehicleRequest>(VR, payload).then((r) => r.data),
+  assign: (id: string, vehicle_id: string) =>
+    http.put<VehicleRequest>(`${VR}/${id}/assign`, { vehicle_id }).then((r) => r.data),
+  pickup: (id: string, payload: StepPayload) =>
+    http.post<VehicleRequest>(`${VR}/${id}/pickup`, payload).then((r) => r.data),
+  returnVehicle: (id: string, payload: StepPayload) =>
+    http.post<VehicleRequest>(`${VR}/${id}/return`, payload).then((r) => r.data),
+  remove: (id: string) => http.delete(`${VR}/${id}`).then(() => undefined),
 };
 export const users = createResource<User>("/users");
 

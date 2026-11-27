@@ -4,7 +4,7 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import {
   Home, Truck, Fuel, Wrench, DollarSign, BarChart2, FileText, Settings,
   Users, UserCircle, LogOut, Sun, Moon, SlidersHorizontal, X, ChevronRight,
-  FileCheck2, Receipt, Layers, UserRound, Gavel, CircleDot
+  FileCheck2, Receipt, Layers, UserRound, Gavel, CircleDot, CalendarClock
 } from "lucide-vue-next";
 import { useAuthStore } from "@/stores/auth";
 import { useTheme } from "@/composables/useTheme";
@@ -22,6 +22,7 @@ const navSections = [
       { label: "Veículos", icon: Truck, to: "/veiculos" },
       { label: "Documentos", icon: FileCheck2, to: "/documentos" },
       { label: "Faturamento", icon: Receipt, to: "/faturamento" },
+      { label: "Reservas", icon: CalendarClock, to: "/reservas" },
       { label: "Motoristas", icon: UserRound, to: "/motoristas" },
       { label: "Multas", icon: Gavel, to: "/multas" },
       { label: "Pneus", icon: CircleDot, to: "/pneus" },
